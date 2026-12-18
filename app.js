@@ -199,7 +199,7 @@
 
     app.innerHTML = `
       <header class="entete accueil-entete">
-        <div class="entete-txt"><p class="date">${dateLongue(aujourdhui())}</p><h1>${salut()}</h1></div>
+        <div class="entete-txt"><p class="date">${dateLongue(aujourdhui()).replace(/^./, (c) => c.toUpperCase())}</p><h1>${salut()}</h1></div>
         <a class="bouton-rond" href="#/reglages" aria-label="Réglages">${I.reglages}</a>
       </header>
       ${msgSemaine}
