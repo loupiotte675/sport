@@ -95,12 +95,12 @@
     const s = saisonDe(semaine).n;
 
     if (type === "F") {
-      ajoute("prep", FLEMME[0], 5);
+      ajoute("prep", FLEMME[0], 5, { bloc: "Mini-séance" });
       FLEMME.forEach((x, i) => ajoute(i === FLEMME.length - 1 ? "calme" : "effort", x, 30, { bloc: "Mini-séance" }));
       return { etapes, it };
     }
 
-    ajoute("prep", ECHAUFFEMENT[0], 8);
+    ajoute("prep", ECHAUFFEMENT[0], 8, { bloc: "Échauffement" });
     ECHAUFFEMENT.forEach((x) => ajoute("echauffement", x, 30, { bloc: "Échauffement" }));
 
     if (type === "D") {

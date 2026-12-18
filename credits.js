@@ -4,5 +4,7 @@
 // Plusieurs exercices peuvent partager la même vidéo (ex. variante sans saut).
 window.MEDIAS = {
   burpee: { src: "videos/burpee.mp4", auteur: "Taco Fleur", source: "Wikimedia Commons, « Burpee.webm »", licence: "CC BY-SA" },
-  squat: { src: "videos/squat.mp4", auteur: "Kira", source: "Vidéo libre de droits", licence: "Libre de droits" },
+  // Vidéo de Kira (squats) : dès que videos/squat.mp4 est dans le dépôt, enlever les // de la
+  // ligne suivante et ajouter video: "squat" à l'exercice « squat » dans exercices.js.
+  // squat: { src: "videos/squat.mp4", auteur: "Kira", source: "Vidéo libre de droits", licence: "Libre de droits" },
 };

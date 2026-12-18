@@ -1,7 +1,7 @@
 // Hors ligne : tout le code est mis en cache à l'installation ;
 // les vidéos au fur et à mesure qu'on les regarde (cache séparé, gardé d'une version à l'autre).
 // Change VERSION à chaque mise à jour de l'appli pour que le téléphone la récupère.
-const VERSION = "sport-v1";
+const VERSION = "sport-v2";
 const VIDEOS = "sport-videos";
 const FICHIERS = [
   "./", "index.html", "style.css",

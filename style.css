@@ -61,6 +61,7 @@ h1, h2, h3 { margin: 0; }
 #app.entree > *:nth-child(5) { animation-delay: .16s; }
 #app.entree > *:nth-child(n+6) { animation-delay: .2s; }
 @keyframes monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+#app.entree > .barre-bas { animation: none; }
 @media (prefers-reduced-motion: reduce) { #app.entree > * { animation: none; } }
 
 /* ---------- En-tête ---------- */

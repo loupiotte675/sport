@@ -62,7 +62,7 @@ window.EXOS = {
 
   /* ---------------- Jambes ---------------- */
   "squat": {
-    nom: "Squats", muscles: ["Cuisses", "Fessiers"], video: "squat",
+    nom: "Squats", muscles: ["Cuisses", "Fessiers"],
     conseils: ["Pieds largeur d'épaules, pointes légèrement ouvertes", "Pousse les fesses en arrière comme pour t'asseoir", "Talons au sol, poitrine fière"],
     erreur: "Les genoux qui rentrent vers l'intérieur : pousse-les vers l'extérieur.",
   },
