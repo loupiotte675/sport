@@ -5,6 +5,7 @@
   const EX = window.EXOS;
   const P = window.PROGRAMME;
   const MEDIAS = window.MEDIAS || {};
+  const PHOTOS = window.PHOTOS || {};
 
   /* ================= Outils ================= */
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -63,7 +64,7 @@
   const DEFAUT = {
     debut: null, semaine: 1, lundi: null, faites: [], ajust: 0,
     sauts: true, son: true, vibration: true, voix: true,
-    historique: [], defis: {}, meilleureChaine: 0,
+    historique: [], defis: {}, meilleureChaine: 0, poids: [],
   };
   let etat = Object.assign({}, DEFAUT, lire("sport", {}));
   const sauver = () => ecrire("sport", etat);
@@ -107,6 +108,7 @@
   }
 
   const media = (id) => { const e = EX[id]; return e && e.video && MEDIAS[e.video] ? MEDIAS[e.video] : null; };
+  const aVisuel = (id) => !!(media(id) || (EX[id] && EX[id].photo && PHOTOS.base));
 
   /* ================= Petits composants ================= */
   function toast(txt) {
@@ -140,6 +142,16 @@
         <span class="fv-nom">${esc(e.nom)}</span>
         ${e.saut ? `<span class="fv-tag">Avec sauts</span>` : ""}
       </div>`;
+    if (!m && e.photo && PHOTOS.base) {
+      // 2 photos (départ / arrivée) qui alternent : on voit le geste. Cartes : photo d'arrivée fixe.
+      const src = (n) => esc(PHOTOS.base + e.photo + "/" + n + ".jpg");
+      return `<div class="visuel a-photo${opts.auto === false ? " fixe" : ""}">
+      ${fiche}
+      <img src="${src(0)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" onload="this.classList.add('pret')">
+      <img class="arrivee" src="${src(1)}" alt="${esc(e.nom)}" loading="lazy" decoding="async" onerror="this.remove()" onload="this.classList.add('pret')">
+      ${opts.credit !== false ? `<span class="credit-video">Photo ${esc(PHOTOS.auteur)} · ${esc(PHOTOS.licence)}</span>` : ""}
+    </div>`;
+    }
     if (!m) return `<div class="visuel">${fiche}</div>`;
     return `<div class="visuel a-video">
       ${fiche}
@@ -276,7 +288,7 @@
     });
 
     const ligneExo = (e, n) => `<a class="ligne-exo" href="#/mouvement/${e.exo}">
-        <div class="le-vis ${media(e.exo) ? "" : "num " + (EX[e.exo].type || e.kind)}">${media(e.exo) ? visuel(e.exo, { credit: false, auto: false }) : `<span>${String(n + 1).padStart(2, "0")}</span>`}</div>
+        <div class="le-vis ${aVisuel(e.exo) ? "" : "num " + (EX[e.exo].type || e.kind)}">${aVisuel(e.exo) ? visuel(e.exo, { credit: false, auto: false }) : `<span>${String(n + 1).padStart(2, "0")}</span>`}</div>
         <div class="le-txt"><b>${esc(EX[e.exo].nom)}</b><span>${e.kind === "defi-temps" ? "Le plus longtemps possible" : e.kind === "defi-reps" ? "Max de répétitions · " + mmss(e.duree) : e.duree + " s"}${EX[e.exo].cote ? " · les 2 côtés" : ""}</span></div>
         <i>${I.chevron}</i></a>`;
 
@@ -429,6 +441,12 @@
         <div class="calendrier"><div class="cal-tete">${["L", "M", "M", "J", "V", "S", "D"].map((j) => `<span>${j}</span>`).join("")}</div><div class="cal-grille">${cal}</div></div>
       </section>
       <section class="bloc">
+        <div class="titre-bloc"><h3>Mon poids</h3><span>${resumePoids()}</span></div>
+        <div class="carte-graphe poids">${courbePoids()}
+          <form class="poids-form" id="poids-form"><input id="poids-n" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="Poids du jour (kg)" required><button type="submit">Noter</button></form>
+        </div>
+      </section>
+      <section class="bloc">
         <div class="titre-bloc"><h3>Mes défis</h3></div>
         ${defisFaits.length ? `<div class="liste-defis">${defisFaits.map(({ d, l }) => {
           const prem = l[0], best = l.reduce((a, b) => (b.score > a.score ? b : a));
@@ -445,6 +463,50 @@
         <div class="liste-histo">${h.slice(-8).reverse().map((x) => `<div class="ligne-histo"><span class="lh-ico ${x.flemme ? "flemme" : ""}">${x.flemme ? I.canape : I[P.TYPES[x.type] ? P.TYPES[x.type].icone : "corps"]}</span>
           <div><b>${x.flemme ? "Mode flemme" : P.TYPES[x.type].nom}</b><small>${dateLongue(x.date)} · ${x.heure}</small></div><span class="lh-min">${minutes(x.duree)} min</span></div>`).join("")}</div></section>` : ""}
     `;
+    brancherPoids();
+  }
+
+  /* ================= Poids ================= */
+  const kg = (v) => v.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " kg";
+  const poidsTries = () => [...(etat.poids || [])].sort((a, b) => a.date.localeCompare(b.date));
+  function resumePoids() {
+    const p = poidsTries();
+    if (!p.length) return "";
+    const d = p[p.length - 1].kg - p[0].kg;
+    return kg(p[p.length - 1].kg) + (p.length > 1 && d ? ` · ${d > 0 ? "+" : "−"}${kg(Math.abs(d))}` : "");
+  }
+  function courbePoids() {
+    const p = poidsTries();
+    if (p.length < 2) return `<div class="poids-vide">${p.length ? "Note ton poids une autre fois pour voir la courbe." : "Une fois par semaine suffit, le matin à jeun. Ici, pas de jugement : juste ta courbe."}</div>`;
+    const W = 320, H = 140, g = 28;
+    const t = (x) => depuisCle(x.date).getTime();
+    const t0 = t(p[0]), t1 = Math.max(t0 + 1, t(p[p.length - 1]));
+    const v = p.map((x) => x.kg), lo = Math.floor(Math.min(...v) - 1), hi = Math.ceil(Math.max(...v) + 1);
+    const X = (x) => g + ((t(x) - t0) / (t1 - t0)) * (W - g - 8);
+    const Y = (k) => 8 + (1 - (k - lo) / (hi - lo)) * (H - 30);
+    const pts = p.map((x) => `${X(x).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(" ");
+    const lab = (x) => { const d = depuisCle(x.date); return d.getDate() + "/" + (d.getMonth() + 1); };
+    return `<svg viewBox="0 0 ${W} ${H}" class="graphe courbe">
+      <defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6ff3d" stop-opacity=".32"/><stop offset="1" stop-color="#c6ff3d" stop-opacity="0"/></linearGradient></defs>
+      <line x1="${g}" x2="${W - 8}" y1="${Y(hi)}" y2="${Y(hi)}"/><line x1="${g}" x2="${W - 8}" y1="${Y(lo)}" y2="${Y(lo)}"/>
+      <text x="0" y="${Y(hi) + 4}" class="lab g">${hi}</text><text x="0" y="${Y(lo) + 4}" class="lab g">${lo}</text>
+      <polygon points="${X(p[0])},${Y(lo)} ${pts} ${X(p[p.length - 1])},${Y(lo)}" fill="url(#gp)"/>
+      <polyline points="${pts}"/>
+      ${p.map((x) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(x.kg).toFixed(1)}" r="3.5"/>`).join("")}
+      <text x="${g}" y="${H - 4}" class="lab g">${lab(p[0])}</text><text x="${W - 8}" y="${H - 4}" class="lab d">${lab(p[p.length - 1])}</text>
+    </svg>`;
+  }
+  function brancherPoids() {
+    const f = $("#poids-form"); if (!f) return;
+    f.onsubmit = (ev) => {
+      ev.preventDefault();
+      const v = parseFloat(String($("#poids-n").value).replace(",", "."));
+      if (!(v >= 30 && v <= 250)) return toast("Un poids entre 30 et 250 kg");
+      etat.poids = etat.poids || [];
+      const k = aujourdhui(), deja = etat.poids.find((x) => x.date === k);
+      if (deja) deja.kg = v; else etat.poids.push({ date: k, kg: v });
+      sauver(); toast("Poids noté ✓"); progres();
+    };
   }
 
   /* ================= Réglages ================= */
@@ -467,7 +529,7 @@
       </section>
       <section class="bloc pile">
         <div class="titre-bloc"><h3>Crédits</h3></div>
-        <p class="petit">${Object.values(MEDIAS).map((m) => `Vidéo ${esc(m.src.split("/").pop())} : ${esc(m.auteur)} (${esc(m.licence)})`).join("<br>")}<br>Polices : Inter et Barlow Condensed (SIL Open Font License).<br>Zéro pub, aucun compte, aucun pistage.</p>
+        <p class="petit">${Object.values(MEDIAS).map((m) => `Vidéo ${esc(m.src.split("/").pop())} : ${esc(m.auteur)} (${esc(m.licence)})`).join("<br>")}<br>Photos des exercices : ${esc(PHOTOS.auteur || "")} (${esc(PHOTOS.licence || "")})<br>Polices : Inter et Barlow Condensed (SIL Open Font License).<br>Zéro pub, aucun compte, aucun pistage.</p>
       </section>`;
     $$(".interrupteur").forEach((b) => (b.onclick = () => {
       const k = b.dataset.cle;
@@ -479,7 +541,7 @@
     $("#restaure").onchange = (e) => e.target.files[0] && restaurer(e.target.files[0]);
     $("#reset").onclick = () => {
       if (!confirm("Repartir de la saison 1, semaine 1 ? Ton historique sera effacé.")) return;
-      const garde = { sauts: etat.sauts, son: etat.son, voix: etat.voix, vibration: etat.vibration };
+      const garde = { sauts: etat.sauts, son: etat.son, voix: etat.voix, vibration: etat.vibration, poids: etat.poids };
       etat = Object.assign({}, DEFAUT, garde, { historique: [], defis: {}, faites: [] });
       sauver(); majSemaine(); toast("Nouveau départ ✓"); location.hash = "#/";
     };

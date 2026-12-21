@@ -1,8 +1,10 @@
 // Hors ligne : tout le code est mis en cache à l'installation ;
-// les vidéos au fur et à mesure qu'on les regarde (cache séparé, gardé d'une version à l'autre).
+// les vidéos au fur et à mesure qu'on les regarde (cache séparé, gardé d'une version à l'autre) ;
+// les photos des exercices dès l'installation (cache séparé, gardé d'une version à l'autre).
 // Change VERSION à chaque mise à jour de l'appli pour que le téléphone la récupère.
-const VERSION = "sport-v2";
+const VERSION = "sport-v3";
 const VIDEOS = "sport-videos";
+const PHOTOS_CACHE = "sport-photos";
 const FICHIERS = [
   "./", "index.html", "style.css",
   "exercices.js", "credits.js", "programme.js", "app.js",
@@ -11,14 +13,28 @@ const FICHIERS = [
   "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png", "icones/icone-maskable-512.png",
 ];
 
+// Liste des photos, lue dans exercices.js et credits.js
+self.window = self;
+importScripts("exercices.js", "credits.js");
+const PHOTO_BASE = (self.PHOTOS && self.PHOTOS.base) || "";
+const LISTE_PHOTOS = Object.values(self.EXOS || {}).filter((x) => x.photo).flatMap((x) => [0, 1].map((n) => PHOTO_BASE + x.photo + "/" + n + ".jpg"));
+
+async function chargerPhotos() {
+  const c = await caches.open(PHOTOS_CACHE);
+  await Promise.all(LISTE_PHOTOS.map(async (u) => {
+    if (await c.match(u)) return;
+    try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch (err) {} // une photo qui échoue ne bloque rien
+  }));
+}
+
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS)).then(chargerPhotos).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((cles) => Promise.all(cles.filter((k) => k !== VERSION && k !== VIDEOS).map((k) => caches.delete(k))))
+      .then((cles) => Promise.all(cles.filter((k) => k !== VERSION && k !== VIDEOS && k !== PHOTOS_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -26,6 +42,11 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
+  // Photos des exercices : cache d'abord
+  if (PHOTO_BASE && e.request.url.startsWith(PHOTO_BASE)) {
+    e.respondWith(caches.open(PHOTOS_CACHE).then(async (c) => (await c.match(e.request.url)) || fetch(e.request.url).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })));
+    return;
+  }
   if (url.origin !== location.origin) return;
   // Vidéos : le navigateur demande des morceaux (Range). On garde le fichier entier en cache
   // et on renvoie le morceau demandé, pour que ça marche aussi hors ligne.

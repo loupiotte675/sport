@@ -183,6 +183,17 @@ h1, h2, h3 { margin: 0; }
 .credit-video { opacity: 0; transition: opacity .3s; }
 video.pret ~ .credit-video { opacity: 1; }
 .credit-video { position: absolute; right: 8px; bottom: 8px; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: rgba(255, 255, 255, .85); }
+/* Photos (départ / arrivée) : la 2e apparaît et disparaît en douceur pour montrer le geste */
+.visuel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
+.visuel img.pret { opacity: 1; }
+.visuel img.arrivee.pret { animation: geste 2.6s ease-in-out infinite; }
+.visuel.fixe img.arrivee.pret { animation: none; }
+@keyframes geste { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+#lecteur.en-pause .visuel img.arrivee { animation-play-state: paused; }
+img.pret ~ .credit-video { opacity: 1; }
+/* Animations réduites sur le téléphone : la photo change d'un coup, sans fondu (elle montre le geste, on la garde) */
+@media (prefers-reduced-motion: reduce) { .visuel img.arrivee.pret { animation: geste-net 2.6s infinite; } }
+@keyframes geste-net { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
 .fiche-visuel {
   position: absolute; inset: 0; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
   background:
@@ -445,3 +456,18 @@ body.en-seance { overflow: hidden; }
 @media (max-height: 700px) { .fiche-visuel.gestes li { font-size: 15px; } .fiche-visuel.gestes li:nth-child(3) { display: none; } }
 .carte-graphe { position: relative; }
 .graphe-vide { position: absolute; inset: 0 0 30px; display: grid; place-items: center; text-align: center; padding: 0 30px; color: var(--doux); font-size: 15px; }
+
+/* Poids */
+.carte-graphe.poids { padding: 16px 14px 14px; }
+.courbe line { stroke: #262b33; stroke-width: 1; }
+.courbe polyline { fill: none; stroke: var(--lime); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.courbe polygon { stroke: none; }
+.courbe circle { fill: var(--lime); stroke: none; }
+.courbe .lab.g { text-anchor: start; }
+.courbe .lab.d { text-anchor: end; }
+.poids-vide { padding: 8px 4px 14px; color: var(--doux); font-size: 15px; text-align: center; }
+.poids-form { display: flex; gap: 10px; margin-top: 12px; }
+.poids-form input { flex: 1; min-width: 0; height: 54px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--ligne); background: var(--surface-2); color: var(--texte); font: 600 17px Inter, sans-serif; }
+.poids-form input:focus { outline: 2px solid var(--lime); outline-offset: 1px; }
+.poids-form button { height: 54px; padding: 0 22px; border: 0; border-radius: 16px; background: var(--lime); color: #11150a; font: 800 17px Inter, sans-serif; cursor: pointer; }
+.poids-form button:active { transform: scale(.97); }

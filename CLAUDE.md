@@ -42,12 +42,14 @@
 - Les vidéos se déclarent dans `credits.js` (fichier, auteur, licence) et se relient à un
   exercice par le champ `video` dans `exercices.js`. Sans vidéo, une fiche propre s'affiche.
 - Pour chaque exercice : 2 ou 3 conseils de posture simples et l'erreur à éviter.
+- Sans vidéo : 2 vraies photos (départ / arrivée) de free-exercise-db (domaine public) qui
+  alternent, champ `photo` dans `exercices.js`. Sans photo non plus, la fiche propre s'affiche.
 
 ## Motivation
 - Mode flemme : une mini-séance de 3 minutes pour ne jamais casser la chaîne.
 - Pas de culpabilité si je rate un jour (un jour vide isolé ne casse pas la chaîne).
 - Un nouveau défi chaque semaine (les défis reviennent pour mesurer le progrès).
-- Suivi simple : séances faites, chaîne de jours, progrès visibles.
+- Suivi simple : séances faites, chaîne de jours, progrès visibles, courbe du poids.
 - Zéro pub, rien d'agaçant.
 - Toujours utiliser la vraie date et l'heure du téléphone.
 
