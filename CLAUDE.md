@@ -10,7 +10,6 @@
 - PWA publique sur GitHub Pages : https://loupiotte675.github.io/sport/ (branche `main`, à la racine).
   C'est mon choix du 22/12/2026. Il remplace le premier brief (APK, dépôt privé).
 - Les vidéos montrent une vraie coach et le dépôt est public : ne pas les réutiliser ailleurs, garder `noindex`.
-- L'appli d'avant est dans la branche `ancienne-version`.
 
 ## Ce que l'appli doit garder
 - Séance du jour en 10, 15, 20 ou 30 minutes. Programme de 28 séances qui avance quand j'en fais une. Jamais de reproche.
