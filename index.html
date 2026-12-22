@@ -3,40 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0d10">
-  <title>Sport</title>
-  <meta name="description" content="Ton coach perso au poids du corps : une séance par jour, un défi par semaine, en saisons.">
+  <meta name="theme-color" content="#eef6f7">
+  <title>Ma séance</title>
+  <meta name="robots" content="noindex">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icones/icone-192.png">
-  <link rel="apple-touch-icon" href="icones/icone-180.png">
-  <link rel="preload" href="fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="apple-touch-icon" href="icones/icone-192.png">
+  <link rel="preload" href="police.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="app"></main>
-
-  <nav class="tabbar" id="tabbar">
-    <a href="#/" data-tab="accueil">
-      <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-      <span>Aujourd'hui</span>
-    </a>
-    <a href="#/parcours" data-tab="parcours">
-      <svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>
-      <span>Parcours</span>
-    </a>
-    <a href="#/mouvements" data-tab="mouvements">
-      <svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M6 21l3-6 3 2v4M8 11l3-4 4 2 3 3M11 7l1 6"/></svg>
-      <span>Mouvements</span>
-    </a>
-    <a href="#/progres" data-tab="progres">
-      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-      <span>Progrès</span>
-    </a>
+  <nav aria-label="Menu">
+    <button data-o="jour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Aujourd'hui</button>
+    <button data-o="seances"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/></svg>Séances</button>
+    <button data-o="exercices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7v10M17 7v10M3.5 9.5v5M20.5 9.5v5M7 12h10"/></svg>Exercices</button>
+    <button data-o="suivi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M9 15l2.2 2.2L15.5 13"/></svg>Suivi</button>
   </nav>
-
-  <script src="exercices.js"></script>
-  <script src="credits.js"></script>
-  <script src="programme.js"></script>
+  <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

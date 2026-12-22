@@ -1,82 +1,28 @@
-// Hors ligne : tout le code est mis en cache à l'installation ;
-// les vidéos au fur et à mesure qu'on les regarde (cache séparé, gardé d'une version à l'autre) ;
-// les photos des exercices dès l'installation (cache séparé, gardé d'une version à l'autre).
-// Change VERSION à chaque mise à jour de l'appli pour que le téléphone la récupère.
-const VERSION = "sport-v3";
-const VIDEOS = "sport-videos";
-const PHOTOS_CACHE = "sport-photos";
-const FICHIERS = [
-  "./", "index.html", "style.css",
-  "exercices.js", "credits.js", "programme.js", "app.js",
-  "manifest.webmanifest",
-  "fonts/barlow-600.woff2", "fonts/barlow-800.woff2", "fonts/inter.woff2",
-  "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png", "icones/icone-maskable-512.png",
-];
+// À changer à chaque modification de l'appli, sinon le téléphone garde l'ancienne version.
+const VERSION="sport-v10";
+// À changer seulement si une vidéo déjà en ligne est remplacée sous le même nom.
+const VIDEOS="sport-videos-v1";
+importScripts("data.js"); // donne EX, la liste des exercices
+const BASE=["./","data.js","app.js","style.css","police.woff2","manifest.webmanifest","icones/icone-192.png"];
+const FILMS=Object.keys(EX).flatMap(i=>[`videos/${i}.jpg`,`videos/${i}.mp4`]);
 
-// Liste des photos, lue dans exercices.js et credits.js
-self.window = self;
-importScripts("exercices.js", "credits.js");
-const PHOTO_BASE = (self.PHOTOS && self.PHOTOS.base) || "";
-const LISTE_PHOTOS = Object.values(self.EXOS || {}).filter((x) => x.photo).flatMap((x) => [0, 1].map((n) => PHOTO_BASE + x.photo + "/" + n + ".jpg"));
+// ne télécharge que ce qui manque : une coupure de réseau se rattrape à l'ouverture suivante
+let cours=null;
+const films=()=>cours=cours||(async()=>{const c=await caches.open(VIDEOS);for(const f of FILMS)try{if(!await c.match(f))await c.add(f)}catch(e){}cours=null})();
 
-async function chargerPhotos() {
-  const c = await caches.open(PHOTOS_CACHE);
-  await Promise.all(LISTE_PHOTOS.map(async (u) => {
-    if (await c.match(u)) return;
-    try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch (err) {} // une photo qui échoue ne bloque rien
-  }));
-}
+self.addEventListener("install",e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
+// « sport- » seulement : les autres applis (cuisine, anglais) partagent la même adresse
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith("sport-")&&k!==VERSION&&k!==VIDEOS).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("message",e=>{if(e.data==="videos")e.waitUntil(films())});
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS)).then(chargerPhotos).then(() => self.skipWaiting()));
-});
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((cles) => Promise.all(cles.filter((k) => k !== VERSION && k !== VIDEOS && k !== PHOTOS_CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  // Photos des exercices : cache d'abord
-  if (PHOTO_BASE && e.request.url.startsWith(PHOTO_BASE)) {
-    e.respondWith(caches.open(PHOTOS_CACHE).then(async (c) => (await c.match(e.request.url)) || fetch(e.request.url).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })));
-    return;
-  }
-  if (url.origin !== location.origin) return;
-  // Vidéos : le navigateur demande des morceaux (Range). On garde le fichier entier en cache
-  // et on renvoie le morceau demandé, pour que ça marche aussi hors ligne.
-  if (url.pathname.includes("/videos/")) { e.respondWith(video(e.request)); return; }
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request).then((rep) => {
-      if (rep.ok) { const copie = rep.clone(); caches.open(VERSION).then((c) => c.put(e.request, copie)); }
-      return rep;
-    }))
-  );
-});
-
-async function video(req) {
-  const cache = await caches.open(VIDEOS);
-  let rep = await cache.match(req.url);
-  if (!rep) {
-    try {
-      rep = await fetch(req.url);
-      if (!rep.ok) return rep;
-      await cache.put(req.url, rep.clone());
-    } catch (err) { return new Response("", { status: 504 }); }
-  }
-  const range = req.headers.get("range");
-  if (!range) return rep;
-  const buf = await rep.arrayBuffer();
-  const m = /bytes=(\d*)-(\d*)/.exec(range);
-  const debut = m && m[1] ? Number(m[1]) : 0;
-  const fin = m && m[2] ? Number(m[2]) : buf.byteLength - 1;
-  return new Response(buf.slice(debut, fin + 1), {
-    status: 206,
-    headers: { "Content-Type": rep.headers.get("Content-Type") || "video/mp4", "Content-Range": `bytes ${debut}-${fin}/${buf.byteLength}`, "Content-Length": String(fin - debut + 1), "Accept-Ranges": "bytes" },
-  });
-}
+// Chrome demande les vidéos par morceaux
+async function morceau(rep,range){const b=await rep.blob(),m=/bytes=(\d*)-(\d*)/.exec(range),t=b.size;
+  const d=m[1]?+m[1]:Math.max(0,t-+m[2]),f=m[1]&&m[2]?Math.min(+m[2],t-1):t-1;
+  if(d>=t)return new Response(null,{status:416,headers:{"Content-Range":`bytes */${t}`}});
+  return new Response(b.slice(d,f+1),{status:206,headers:{"Content-Type":"video/mp4","Accept-Ranges":"bytes","Content-Length":f-d+1,"Content-Range":`bytes ${d}-${f}/${t}`}})}
+self.addEventListener("fetch",e=>{const q=e.request,u=new URL(q.url);if(q.method!=="GET"||u.origin!==location.origin)return;
+  e.respondWith((async()=>{
+    const film=u.pathname.includes("/videos/"),c=await caches.open(film?VIDEOS:VERSION);
+    const r=await c.match(q.mode==="navigate"?"./":u.href,{ignoreSearch:true});
+    if(!r)return fetch(q);
+    const g=q.headers.get("range");return g&&film?morceau(r,g):r})())});
