@@ -1,10 +1,11 @@
 // Vérifie la fabrication des séances sur des milliers de cas. Lancer : node tests/moteur.cjs
 const fs=require("fs"),path=require("path"),vm=require("vm"),A=require("assert"),R=path.join(__dirname,"..");
 const D={fait:[],non:[],sauts:true,niveau:0,repos:"auto",q:{menager:[]},progs:{}};
-const c=vm.createContext({lire:()=>D});vm.runInContext(["data.js","programmes.js","moteur.js"].map(f=>fs.readFileSync(path.join(R,f),"utf8")).join("\n")+";this.M=Moteur(lire);Object.assign(this,{EX,ZONES,MIXTES,PROGRAMMES,MENAGER,DEFIS,SEMBLABLES})",c);
+const c=vm.createContext({lire:()=>D});vm.runInContext(["data.js","programmes.js","moteur.js"].map(f=>fs.readFileSync(path.join(R,f),"utf8")).join("\n")+";this.M=Moteur(lire);Object.assign(this,{EX,ZONES,MIXTES,PROGRAMMES,MENAGER,DEFIS,SEMBLABLES,FAMILLES})",c);
 const{M,EX,ZONES,MIXTES,PROGRAMMES,MENAGER,DEFIS,SEMBLABLES}=c,ids=Object.keys(EX);
 A.equal(ids.length,156);for(const i of ids){A(fs.existsSync(path.join(R,"videos",i+".mp4"))&&fs.existsSync(path.join(R,"videos",i+".jpg")),i);if(EX[i].paire)A(EX[EX[i].paire].second)}
 A.equal(ids.filter(i=>EX[i].z.includes("fessiers")).length,33);
+{const f=Object.values(c.FAMILLES).flatMap(x=>x[1]);A.equal(new Set(f).size,f.length);f.forEach(i=>A(EX[i],i));for(const i of ids)if(EX[i].paire)A.equal(M.famille(i),M.famille(EX[i].paire),i);const sans=ids.filter(i=>EX[i].z[0]!=="etirement"&&!M.famille(i));A.deepEqual(sans.join(" "),"c01 c06 h01 h02 h10 u03 u04 u05 u10 u11 u12 f07 f08 f09 f10","à ranger dans FAMILLES")}
 for(const l of[...DEFIS.map(d=>d[1]),...SEMBLABLES,...Object.values(MENAGER).map(m=>m.non)])for(const i of l)A(EX[i],i);
 const zones=[...Object.keys(ZONES),...Object.keys(MIXTES)],MEN=[[],["genoux"],["dos"],["poignets"],["voisins"],["genoux","dos","poignets","voisins"]];
 let n=0,mini={},ecart=[0,0];
@@ -13,7 +14,7 @@ function verifier(L,z,min,sem,men,sauts){n++;const e=M.total(L)-min*60,ou=JSON.s
   L.forEach((x,i)=>{const X=EX[x.id];A(!(X.saut&&(!sauts||men.includes("genoux")||men.includes("voisins"))),"saut "+ou);for(const k of men)A(!MENAGER[k].non.includes(x.id),"interdit "+x.id+ou);
     if(sem<1)A(!["h03","h06","h09","h10","h11","m03","g02"].includes(x.id),ou);if(sem<2||D.doux)A(!["u01","u02","k11","m10","m11","g01","g04","g05"].includes(x.id),ou);
     if(X.paire)A.equal(L[i+1]&&L[i+1].id,X.paire,"côté 2 "+ou);if(X.second)A.equal(EX[L[i-1].id].paire,x.id,"côté 1 "+ou);A(x.s>=20&&x.r>=5,ou);A(x.s<=95,"trop long "+ou);if(i)A(L[i-1].id!==x.id,"répété "+ou)});
-  A(!M.tropDeSauts(L),"3 sauts "+ou);const k=z+(men.length>1?" tout ménagé":"");mini[k]=Math.min(mini[k]||99,new Set(L.map(x=>x.id)).size)}
+  A(!M.tropDeSauts(L),"3 sauts "+ou);A(!M.tropPareil(L),"pas assez alterné "+ou);const k=z+(men.length>1?" tout ménagé":"");mini[k]=Math.min(mini[k]||99,new Set(L.map(x=>x.id)).size)}
 for(const z of zones)for(const min of[10,15,20,30])for(const men of MEN)for(const sauts of[true,false])for(const rp of["auto","court","aucun"])for(const nv of[-2,0,3])for(let sem=0;sem<6;sem++)for(let g=0;g<2;g++){Object.assign(D,{q:{menager:men},sauts,repos:rp,niveau:nv,doux:g===1});verifier(M.creer(z,min,g*31+5+sem*217,sem),z,min,sem,men,sauts)}
 console.log(`OK  ${n} séances justes, écart de ${ecart.join(" à ")} s, exercices différents au minimum :`,JSON.stringify(mini));for(const k in mini)A(mini[k]>=7,"trop peu varié : "+k);
 // règles de choix

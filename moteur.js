@@ -44,6 +44,10 @@ const charge=sem=>{const n=lire().niveau,s=Math.min(sem,5);const c=enCours&&enCo
 // le temps qui reste est rendu aux exercices, 5 secondes à la fois (pareil des deux côtés), pour tomber juste
 function caler(L,T,ph){let g=T-total(L),avant;do{avant=g;for(let i=0;i<L.length;i++){if(L[i].ph!==ph)continue;const n=L[i+1]&&EX[L[i].id].paire===L[i+1].id?2:1;if(g>=5*n)for(let k=0;k<n;k++){L[i+k].s+=5;g-=5}i+=n-1}}while(g<avant);return L}
 const sautsFin=L=>{let n=0;while(n<L.length&&EX[L[L.length-1-n].id].saut)n++;return n};
+// ── alterner : jamais trop d'exercices de suite sur les mêmes muscles ──
+const famille=id=>Object.keys(FAMILLES).find(f=>FAMILLES[f][1].includes(id));
+const alterneBien=(L,b)=>{const f=famille(b[0]);if(!f)return true;let n=0,k=L.length;while(k&&famille(L[k-1].id)===f){k--;if(!EX[L[k].id].second)n++}return n<FAMILLES[f][0]&&L.length-k+b.length<=FAMILLES[f][0]+1};
+const tropPareil=L=>L.some((x,i)=>!EX[x.id].second&&x.ph==="Séance"&&!alterneBien(L.slice(0,i),EX[x.id].paire?[x.id,EX[x.id].paire]:[x.id]));
 const creer=(zone,min,graine,sem=0,p=null)=>pour(p,()=>fabriquer(zone,min,graine,sem));
 function fabriquer(zone,min,graine,sem){
   const T=min*60,{eff,rep}=charge(sem),r8=repos(8),L=[];let t=0;
@@ -61,9 +65,12 @@ function fabriquer(zone,min,graine,sem){
   let P=trier(reserve(zone,sem,graine));const dehors=b=>!ech.includes(b[0]);if(P.filter(dehors).length>3)P=P.filter(dehors);
   if(enCours&&enCours.avant){const a=b=>enCours.avant.includes(b[0]);P=zone==="complet"?mele(P.filter(b=>!a(b)),melange(blocs(enCours.avant,sem),graine),2):[...P.filter(a),...P.filter(b=>!a(b))]}
   // de quoi souffler quand il ne reste que des sauts
-  const calmes=melange(choisir(i=>!EX[i].saut&&!BRAS_ECH.includes(i)&&EX[i].z[0]!=="etirement",sem),graine+3);if(!P.length)P=[...calmes];
+  const pause=["jambes","fessiers"].includes(zone)?"abdos":"debout",calmes=melange(choisir(i=>!EX[i].saut&&!BRAS_ECH.includes(i)&&EX[i].z[0]!=="etirement",sem),graine+3).sort((a,b)=>(famille(b[0])===pause)-(famille(a[0])===pause));if(!P.length)P=[...calmes];
   const va=b=>t+b.length*(eff+rep)+Tf<=T+15&&!(EX[b[0]].saut&&sautsFin(L)>=2)&&!(P.length>1&&L.length&&L[L.length-1].id===b[b.length-1]);
-  for(;;){let k=P.findIndex(va),b;if(k>=0){[b]=P.splice(k,1);P.push(b)}else{b=calmes.find(va);if(!b)break}met(b,eff,rep,"Séance")}
+  // d'abord du neuf qui alterne bien dans la zone, puis un exercice d'ailleurs pour reposer ce qui vient de travailler
+  const neuf=b=>!L.some(x=>x.id===b[0]),bien=b=>va(b)&&alterneBien(L,b);
+  for(;;){const b=P.find(b=>neuf(b)&&bien(b))||calmes.find(b=>neuf(b)&&bien(b))||P.find(bien)||calmes.find(bien)||P.find(va)||calmes.find(va);if(!b)break;
+    const k=P.indexOf(b);if(k>=0)P.push(P.splice(k,1)[0]);met(b,eff,rep,"Séance")}
   met(fin,30,r8,"Étirements");return caler(L,T,"Séance")}
 function flemme(){const c=["e01","c03","p01","c12","c15","c10","e04","f13","u07"].filter(i=>ok(i,0)),l=c.length>=4?c:["e01","c03","p01","c12","c10","f13"].filter(i=>permis(i,0));return{titre:"Mode flemme",L:l.slice(0,4).map(id=>({id,s:38-repos(8),r:repos(8),ph:"Mode flemme"}))}}
 // ── changer un exercice ──
@@ -74,8 +81,8 @@ const tropDeSauts=L=>L.some((x,i)=>i>1&&[0,1,2].every(k=>EX[L[i-k].id].saut));
 // 5 exercices de la même zone. Une place simple reçoit un exercice simple, pour garder la même durée.
 const proposer=(L,i,zone,sem,g=1,p=null)=>pour(p,()=>remplacants(L,i,zone,sem,g));
 function remplacants(L,i,zone,sem,g){const pl=places(L,i),e=EX[L[pl[0]].id],z=e.z.includes(zone)?zone:e.z[0],ech=L[i].ph==="Échauffement"&&e.z[0]!=="etirement"||L[i].id==="e01";
-  const dedans=b=>L.some(x=>x.id===b[0]),bon=b=>b[0]!==e.id&&b.length<=pl.length&&!tropDeSauts(mettre(L,pl,b)),deux=b=>pl.length-b.length;
-  const pris=[],ajoute=l=>melange(l.filter(bon),g).sort((a,b)=>dedans(a)-dedans(b)||deux(a)-deux(b)).forEach(b=>{if(pris.length<5&&!pris.some(p=>p[0]===b[0]))pris.push(b)});
+  const dedans=b=>L.some(x=>x.id===b[0]),bon=b=>b[0]!==e.id&&b.length<=pl.length&&!tropDeSauts(mettre(L,pl,b)),deux=b=>pl.length-b.length,pareil=b=>tropPareil(mettre(L,pl,b));
+  const pris=[],ajoute=l=>melange(l.filter(bon),g).sort((a,b)=>dedans(a)-dedans(b)||pareil(a)-pareil(b)||deux(a)-deux(b)).forEach(b=>{if(pris.length<5&&!pris.some(p=>p[0]===b[0]))pris.push(b)});
   if(ech)ajoute(blocs(["e01","c12","c04","c02","c01","h01",...BRAS_ECH],sem));
   if(zone==="dos"&&!ech&&DOS.includes(e.id))ajoute(blocs(DOS,sem));
   ajoute(blocs(tous.filter(k=>EX[k].z.includes(z)&&(ech||!BRAS_ECH.includes(k))),sem));
@@ -96,4 +103,4 @@ function duJour(p,n,jour){const z=zoneDe(p,n),f=lire().fait,h=new Date(jour+"T12
   return{z:rec.includes("complet")?"etirement":"complet"}}
 // le nombre de séances par semaine change : on garde la même semaine et ce qui y est déjà fait
 const recaler=(n,av,ap)=>Math.floor(n/av)*ap+Math.min(n%av,ap);
-return{tous,total,info,menage,sansSauts,permis,ok,bloc,creer,flemme,repos,places,mettre,proposer,tropDeSauts,nbSem,parSem,nbSeances,zoneDe,duJour,memes,recaler}});
+return{tous,total,info,menage,sansSauts,permis,ok,bloc,creer,flemme,repos,places,mettre,proposer,tropDeSauts,tropPareil,famille,nbSem,parSem,nbSeances,zoneDe,duJour,memes,recaler}});

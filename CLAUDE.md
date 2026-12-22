@@ -1,6 +1,7 @@
 # Ma séance : règles du projet
 
 ## Façon de travailler
+- Je ne suis pas débutant en sport : ne pas rendre les programmes plus faciles sans que je le demande.
 - Je ne code pas. Tout faire d'une traite, ne s'arrêter que si c'est vraiment bloqué, montrer le résultat à la fin.
 - Réponses courtes et concrètes, en français.
 - Garder le design, les textes et le fonctionnement actuels. Ne pas redessiner.
@@ -15,7 +16,7 @@
 - Séance du jour en 10, 15, 20 ou 30 minutes. Dix programmes, dont « Remise en forme » (28 séances, toujours 7 par semaine) et sa suite « Remise en forme 2 ». « Zéro saut » n'a jamais de saut, même s'ils sont permis dans les réglages. Un programme avance quand j'en fais une séance, pas avec le calendrier. Pause, changement et reprise sans rien perdre. Jamais de reproche.
 - Questionnaire de 5 questions, modifiable dans Suivi. Ce que je ménage (genoux, dos, poignets, voisins) ne sort jamais dans une séance automatique.
 - Bouton « Changer » dans la liste et pendant la séance : même zone, même durée, « Juste cette fois » ou « Toujours ».
-- Un exercice en deux côtés va toujours avec son autre côté. Jamais plus de deux exercices avec sauts à la suite. Jamais la même zone deux jours de suite, sauf étirements et cou.
+- Un exercice en deux côtés va toujours avec son autre côté. Jamais plus de deux exercices avec sauts à la suite, ni trop d'exercices de suite sur les mêmes muscles (`FAMILLES` dans `programmes.js` : 2 en appui sur les bras, 3 squats…). Jamais la même zone deux jours de suite, sauf étirements et cou.
 - Aucun chiffre de calories ni de poids.
 - Séances par zone, séances à composer, exercices que je peux retirer, option sans sauts.
 - Mode flemme de 3 minutes, défi de la semaine, avis après la séance qui règle la difficulté.
@@ -37,7 +38,7 @@
 ## Ajouter un exercice
 1. Une ligne dans `data.js`.
 2. `videos/<id>.mp4` (sans son) et `videos/<id>.jpg`.
-3. S'il fait sauter, appuyer sur les mains ou faire une fente : le ranger dans `MENAGER` (`programmes.js`) ou mettre l'option `s`.
+3. S'il fait sauter, appuyer sur les mains ou faire une fente : le ranger dans `MENAGER` (`programmes.js`) ou mettre l'option `s`. Le ranger aussi dans `FAMILLES`.
 4. Changer `VERSION` dans `sw.js`, et le total (156) dans les tests.
 
 156 exercices : la banane facile, les mollets et la planche commando sont faits. La planche commando passe dans « Ventre solide » à partir de la semaine 3. Il ne reste à trouver que les chevilles (rotations, équilibre) et la vraie banane, bras derrière la tête. Ne pas les afficher avant.
