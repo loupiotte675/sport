@@ -38,9 +38,9 @@
 1. Une ligne dans `data.js`.
 2. `videos/<id>.mp4` (sans son) et `videos/<id>.jpg`.
 3. S'il fait sauter, appuyer sur les mains ou faire une fente : le ranger dans `MENAGER` (`programmes.js`) ou mettre l'option `s`.
-4. Changer `VERSION` dans `sw.js`, et le total (151) dans les tests.
+4. Changer `VERSION` dans `sw.js`, et le total (156) dans les tests.
 
-151 exercices : la banane facile et les mollets sont faits. Il ne reste à trouver que les chevilles (rotations, équilibre) et la vraie banane, bras derrière la tête. Ne pas les afficher avant.
+156 exercices : la banane facile, les mollets et la planche commando sont faits. La planche commando passe dans « Ventre solide » à partir de la semaine 3. Il ne reste à trouver que les chevilles (rotations, équilibre) et la vraie banane, bras derrière la tête. Ne pas les afficher avant.
 
 ## Rappel du soir : pas fait
 Voulu : une notification entre 20 h et 22 h, seulement si je n'ai rien fait. Une PWA ne sait pas programmer
