@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{let f=path.join(R,decodeURIComponent(q.url.s
 
   // 1. séance complète de 10 minutes, avec pause et retour en arrière
   let p=await nouveau();await p.clock.install({time:new Date("2026-12-22T19:00:00")});
-  await p.addInitScript(()=>{window.bips=0;const o=AudioContext.prototype.createOscillator;AudioContext.prototype.createOscillator=function(){window.bips++;return o.call(this)}});
+  await p.addInitScript(()=>{window.bips=0;const o=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){window.bips++;return o.apply(this,a)}});
   await p.goto(url);await p.click("#tard");await p.clock.runFor(500);await p.waitForTimeout(500);await cap(p,"01-accueil");
   A((await p.textContent(".haut")).includes("Mardi 22 décembre"));await p.click('[data-m="10"]');
   const nb=await p.evaluate(()=>+document.querySelector("#voir").textContent.match(/\d+/)[0]);
@@ -28,7 +28,7 @@ const srv=http.createServer((q,r)=>{let f=path.join(R,decodeURIComponent(q.url.s
   await p.goBack();await p.waitForSelector(".quest");await cap(p,"06-retour-question");const t1=await t();await p.clock.runFor(4000);A.equal(await t(),t1);await p.click(".quest .dou");await p.clock.runFor(2000);A(await t()<t1);bien("bouton retour pendant la séance : demande, puis continue");
   const b0=await p.evaluate(()=>bips);let i=0;while(!await p.$("#fin")&&i++<1000)await p.clock.runFor(1000);
   A(await p.$("#fin"));A.equal(await p.evaluate(()=>bips)-b0,2*(nb-1)+1);await p.waitForTimeout(400);await cap(p,"07-bilan");
-  await p.click('[data-q="1"]');await cap(p,"08-avis");await p.click("#fin");let d=await D(p);A.equal(d.fait.length,1);A.equal(d.progs.remise.n,1);A.equal(d.niveau,1);await p.clock.runFor(300);await p.waitForTimeout(300);await cap(p,"09-accueil-apres");bien(`séance de 10 minutes complète (${nb} exercices, ${d.fait[0].t} s d'effort), un bip au début et un à la fin`);
+  await p.click('[data-q="1"]');await cap(p,"08-avis");await p.click("#fin");let d=await D(p);A.equal(d.fait.length,1);A.equal(d.progs.remise.n,1);A.equal(d.niveau,1);await p.clock.runFor(300);await p.waitForTimeout(300);await cap(p,"09-accueil-apres");bien(`séance de 10 minutes complète (${nb} exercices, ${d.fait[0].t} s d'effort), un son au début et un à la fin`);
 
   await p.click("#autre");A.equal(await p.textContent("h1"),"Mes séances");await p.click('[data-o="jour"]');bien("choisir une autre séance");
 

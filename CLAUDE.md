@@ -4,7 +4,7 @@
 - Je ne code pas. Tout faire d'une traite, ne s'arrêter que si c'est vraiment bloqué, montrer le résultat à la fin.
 - Réponses courtes et concrètes, en français.
 - Garder le design, les textes et le fonctionnement actuels. Ne pas redessiner.
-- Avant de rendre la main : `node tests/moteur.cjs`, `node tests/parcours.cjs` et `node tests/programmes.cjs` (412 × 915), puis regarder les images de `tests/captures/` et corriger.
+- Avant de rendre la main : `node tests/moteur.cjs`, `node tests/parcours.cjs`, `node tests/programmes.cjs` et `node tests/sons.cjs` (412 × 915), puis regarder les images de `tests/captures/` et corriger.
 
 ## Décidé
 - PWA publique sur GitHub Pages : https://loupiotte675.github.io/sport/ (branche `main`, à la racine).
@@ -21,7 +21,7 @@
 - Mode flemme de 3 minutes, défi de la semaine, avis après la séance qui règle la difficulté.
 - Repos réglable (Automatique, Court, Aucun = 5 s) : la durée choisie reste juste, l'appli ajoute des exercices. Les séances composées ont leur propre effort et repos.
 - Les fonctions doivent se voir : boutons avec du texte, pas seulement une icône.
-- Vidéos sans son, un seul bip au début et un à la fin de chaque exercice.
+- Vidéos sans son, un seul son au début et un à la fin de chaque exercice, un carillon à la fin de la séance. Sons doux fabriqués dans `sons.js` (Cloche par défaut, volume Fort), jamais de bip strident, et ma musique ne doit pas se couper.
 - Vraie date et heure du téléphone, zéro pub, zéro compte. Progression dans le téléphone (clé `ma-seance`).
 - Le bouton retour du téléphone ferme l'écran ouvert et demande avant d'arrêter une séance.
 

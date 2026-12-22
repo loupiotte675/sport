@@ -2,10 +2,10 @@
 const $=(s,r=document)=>r.querySelector(s),app=$("#app"),nav=$("nav"),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const I={ret:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',haut:'<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',bas:'<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',av:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'};
 // données gardées dans le téléphone
-const CLE="ma-seance",DEF={fait:[],plan:0,duree:15,sauts:true,non:[],perso:[],niveau:0,sons:true,repos:"auto",prog:"remise",progs:null,q:null,doux:false};let D={...DEF},garde=true;
+const CLE="ma-seance",DEF={fait:[],plan:0,duree:15,sauts:true,non:[],perso:[],niveau:0,sons:true,son:"cloche",volume:"fort",repos:"auto",prog:"remise",progs:null,q:null,doux:false};let D={...DEF},garde=true;
 try{D={...DEF,...JSON.parse(localStorage.getItem(CLE)||"{}")}}catch(e){garde=false}
 // l'ancien programme de 28 séances devient « Remise en forme », au même endroit
-function migrer(){if(!D.progs||typeof D.progs!=="object"){const n=D.plan||0;D.progs={remise:{n:n%28,tour:Math.floor(n/28),ech:{}}}}for(const k in D.progs)if(!PROGRAMMES[k])delete D.progs[k];if(!PROGRAMMES[D.prog]||!D.progs[D.prog]){D.prog="remise";D.progs.remise=D.progs.remise||{n:0,tour:0,ech:{}}}}
+function migrer(){if(!Sons.NOMS[D.son])D.son="cloche";if(!Sons.VOLUMES[D.volume])D.volume="fort";if(!D.progs||typeof D.progs!=="object"){const n=D.plan||0;D.progs={remise:{n:n%28,tour:Math.floor(n/28),ech:{}}}}for(const k in D.progs)if(!PROGRAMMES[k])delete D.progs[k];if(!PROGRAMMES[D.prog]||!D.progs[D.prog]){D.prog="remise";D.progs.remise=D.progs.remise||{n:0,tour:0,ech:{}}}}
 migrer();
 const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){garde=false}};
 // vraie date
@@ -153,15 +153,19 @@ function suivi(){
   <section class="p"><h2 style="margin-bottom:12px">${maj(d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</h2><div class="cal">${["lu","ma","me","je","ve","sa","di"].map(x=>`<span class="t">${x}</span>`).join("")}${"<span></span>".repeat(dec)}${Array.from({length:nb},(_,i)=>{const k=iso(new Date(a,m,i+1));return`<span class="${f.has(k)?"f":""} ${k===iso()?"a":""} ${k>iso()?"v":""}">${i+1}</span>`}).join("")}</div></section>
   <section class="bloc"><h2>Mon programme</h2><p>${PROGRAMMES[D.prog].nom}, ${prog().n} sur ${pl(M.nbSeances(D.prog),"séance")}${prog().pause?", en pause":""}</p><div class="barre" style="margin:10px 0 4px"><i style="width:${prog().n/M.nbSeances(D.prog)*100}%"></i></div><button class="dou" id="mp">Voir mon programme</button><button class="dou" id="qz">${D.q&&D.q.buts?"Changer mes réponses":"Trouver mon programme en 5 questions"}</button>${M.menage().length?`<p class="g pt" style="margin-top:10px">On ménage : ${M.menage().map(k=>MENAGER[k].nom.toLowerCase().replace("mes ","tes ").replace("mon ","ton ")).join(", ")}.</p>`:""}</section>
   <section class="bloc"><h2>Réglages</h2><label class="regle"><span><b>Exercices avec sauts</b><br><span class="g pt">${bloqueSauts?"Coupés pour ménager "+bloqueSauts+". Ça se change dans tes réponses":"Coupe-les pour les voisins ou les genoux"}</span></span><input type="checkbox" id="sa" ${D.sauts&&!bloqueSauts?"checked":""} ${bloqueSauts?"disabled":""}></label><label class="regle"><span><b>Bips</b><br><span class="g pt">Au début et à la fin de chaque exercice</span></span><input type="checkbox" id="so" ${D.sons?"checked":""}></label>
+  <div class="sons">${Object.entries(Sons.NOMS).map(([k,n])=>`<div><button class="chx" data-son="${k}"><i></i>${n}</button><button class="chg" data-ec="${k}" aria-label="Écouter ${n}">Écouter</button></div>`).join("")}<b>Volume</b><div class="durees" role="group" aria-label="Volume des sons">${Object.entries(Sons.VOLUMES).map(([k,n])=>`<button data-vol="${k}">${n}</button>`).join("")}</div><p class="g pt">Pas de son ? Monte le volume multimédia</p></div>
   <div class="regle rep"><span><b>Repos entre les exercices</b><br><span class="g pt" id="rt"></span></span><div class="durees" role="group" aria-label="Repos entre les exercices">${[["auto","Automatique"],["court","Court"],["aucun","Aucun"]].map(([k,n])=>`<button data-r="${k}">${n}</button>`).join("")}</div></div>
   <div class="regle"><span><b>Sauvegarde</b><br><span class="g pt">${garde?"Utile si tu changes de téléphone":"Ce navigateur ne garde pas ta progression : pense à la sauvegarder"}</span></span></div><button class="dou" id="ex">Télécharger ma sauvegarde</button><button class="dou" id="im">Remettre une sauvegarde</button><input type="file" id="fi" accept=".json,application/json" hidden><p class="g pt" id="msg" role="status" style="margin-top:10px"></p></section>`,"suivi");
   $("#mp").onclick=()=>pageProg(suivi);$("#qz").onclick=()=>quest(0,null,suivi);
   const majR=()=>{app.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===D.repos));$("#rt").textContent={court:"Deux fois plus court, avec plus d'exercices pour la même durée",aucun:"Juste 5 secondes pour changer de position, avec plus d'exercices pour la même durée"}[D.repos]||"Il s'adapte à ton niveau et à la semaine"};majR();clic("[data-r]",b=>{D.repos=b.dataset.r;sauver();majR()});
-  $("#sa").onchange=e=>{D.sauts=e.target.checked;sauver()};$("#so").onchange=e=>{D.sons=e.target.checked;sauver();if(D.sons)bip(880,.3)};
+  // on écoute le début, puis la fin d'un exercice
+  const ecouter=k=>Sons.jouer([["debut",0],["fin",1]],k,D.volume),majS=()=>{app.querySelectorAll("[data-son]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.son===D.son));app.querySelectorAll("[data-vol]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vol===D.volume))};majS();
+  clic("[data-son]",b=>{D.son=b.dataset.son;sauver();majS()});clic("[data-ec]",b=>ecouter(b.dataset.ec));clic("[data-vol]",b=>{D.volume=b.dataset.vol;sauver();majS();ecouter(D.son)});
+  $("#sa").onchange=e=>{D.sauts=e.target.checked;sauver()};$("#so").onchange=e=>{D.sons=e.target.checked;sauver();sonner("debut")};
   $("#ex").onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));l.download=`ma-seance-${iso()}.json`;l.click()};$("#im").onclick=()=>$("#fi").click();
   $("#fi").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.fait)||!Array.isArray(j.non)||!Array.isArray(j.perso))throw 0;j.non=j.non.filter(i=>EX[i]);j.perso=j.perso.map(s=>({...s,ids:s.ids.filter(i=>EX[i])})).filter(s=>s.ids.length);D={...DEF,...j};migrer();sauver();suivi();$("#msg").textContent="Sauvegarde remise en place."}catch(x){$("#msg").textContent="Ce fichier n'est pas une sauvegarde de l'appli. Choisis un fichier ma-seance."}}}
 // ───────── lecteur ─────────
-let ac;function bip(f,d){if(!D.sons)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
+const sonner=type=>{if(D.sons)Sons.jouer([[type,0]],D.son,D.volume)};
 const vib=x=>{try{navigator.vibrate&&navigator.vibrate(x)}catch(e){}};
 function jouer(S){
   if(lecteur)return;app.querySelectorAll("video").forEach(v=>v.pause());
@@ -170,9 +174,9 @@ function jouer(S){
   const veille=async()=>{try{verrou=await navigator.wakeLock.request("screen")}catch(e){}};veille();const vis=()=>document.visibilityState==="visible"&&!fini&&veille();document.addEventListener("visibilitychange",vis);
   // bouton retour : on demande avant d'arrêter
   lecteur=()=>{if(fini)return fermer();const av=pause,v=$("video",box);pause=true;v&&v.pause();dessine();question("Arrêter la séance ?","Ce que tu as déjà fait compte quand même.",["Arrêter",()=>arret()],["Continuer",()=>{pause=av;der=performance.now();if(!av&&v)v.play().catch(()=>{});dessine()}])};garder();
-  if(D.sons){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}}
+  if(D.sons)Sons.reveiller();
   const fermer=()=>{fini=true;lecteur=null;clearInterval(timer);document.removeEventListener("visibilitychange",vis);try{verrou&&verrou.release()}catch(e){}box.remove();document.body.style.overflow="";jour()};
-  const pauser=()=>{pause=!pause;der=performance.now();const v=$("video",box);v&&(pause?v.pause():v.play().catch(()=>{}));dessine()};
+  const pauser=()=>{pause=!pause;if(!pause&&D.sons)Sons.reveiller();der=performance.now();const v=$("video",box);v&&(pause?v.pause():v.play().catch(()=>{}));dessine()};
   let idv;function dessine(){const x=L[i],e=EX[x.id],r=ph==="repos";box.classList.toggle("repos",r);
     if(idv!==x.id){idv=x.id;box.innerHTML=`<div class="prog"><i></i></div>${film(x.id,`<button class="ret" aria-label="Arrêter la séance">${I.x}</button><button class="pau" id="pp"></button><button class="pau chv" id="ch">Changer</button>`)}<div class="bas"><p class="g" id="et"></p><h2 id="no"></h2><div class="temps" role="timer"></div><p class="cons" id="co"></p><p class="g pt" id="ma">Ça fait mal ? Arrête et touche « Changer ».</p><div class="ctl"></div></div>`;lancerVideos(box);
       $("#ch",box).onclick=()=>{const av=pause;pause=true;dessine();const reprendre=()=>{pause=av;der=performance.now();const v=$("video",box);if(!av&&v)v.play().catch(()=>{});dessine()};
@@ -185,9 +189,9 @@ function jouer(S){
     if(r){$("#passe",box).onclick=()=>{if(pause)pauser();debut()};$("#plus",box).onclick=()=>{reste+=15;tic0()}}else{$("#pa",box).onclick=pauser;$("#su",box).onclick=()=>suite()}
     $("#et",box).textContent=r?(i?"Repos. Ensuite :":"Prépare-toi :"):`${x.ph}, ${i+1} sur ${L.length}`;$("#no",box).textContent=e.nom;$("#co",box).textContent=r?e.a:e.b;if(pause)$("video",box)&&$("video",box).pause();tic0()}
   const tic0=()=>{$(".temps",box).textContent=Math.ceil(reste);$(".prog i",box).style.width=(i+(ph==="repos"?0:1-reste/L[i].s))/L.length*100+"%"};
-  function debut(){ph="effort";reste=L[i].s;der=performance.now();bip(880,.35);vib(120);dessine()}
+  function debut(){ph="effort";reste=L[i].s;der=performance.now();sonner("debut");vib(120);dessine()}
   function note(){const x=L[i],s=Math.round(x.s-Math.max(0,reste));if(s>4)fait[x.id]=(fait[x.id]||0)+s}
-  function suite(){note();bip(520,.55);vib([80,60,80]);if(i>=L.length-1)return bilan(true);reste=L[i].r;i++;ph="repos";der=performance.now();dessine()}
+  function suite(){note();const dernier=i>=L.length-1;sonner(dernier?"bravo":"fin");vib([80,60,80]);if(dernier)return bilan(true);reste=L[i].r;i++;ph="repos";der=performance.now();dessine()}
   function arret(){pause=true;if(ph==="effort")note();const s=Object.values(fait).reduce((a,b)=>a+b,0);if(s<30)return fermer();bilan(false)}
   const fini2=()=>S.prog===D.prog&&prog().n>=M.nbSeances(D.prog);
   function bilan(tout){fini=true;clearInterval(timer);const s=Object.values(fait).reduce((a,b)=>a+b,0);if(s<5)return fermer();

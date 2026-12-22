@@ -1,9 +1,9 @@
 // À changer à chaque modification de l'appli, sinon le téléphone garde l'ancienne version.
-const VERSION="sport-v12";
+const VERSION="sport-v13";
 // À changer seulement si une vidéo déjà en ligne est remplacée sous le même nom.
 const VIDEOS="sport-videos-v1";
 importScripts("data.js"); // donne EX, la liste des exercices
-const BASE=["./","data.js","programmes.js","moteur.js","app.js","style.css","police.woff2","manifest.webmanifest","icones/icone-192.png"];
+const BASE=["./","data.js","programmes.js","moteur.js","sons.js","app.js","style.css","police.woff2","manifest.webmanifest","icones/icone-192.png"];
 const FILMS=Object.keys(EX).flatMap(i=>[`videos/${i}.jpg`,`videos/${i}.mp4`]);
 
 // ne télécharge que ce qui manque : une coupure de réseau se rattrape à l'ouverture suivante
