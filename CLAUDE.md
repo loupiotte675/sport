@@ -4,7 +4,7 @@
 - Je ne code pas. Tout faire d'une traite, ne s'arrêter que si c'est vraiment bloqué, montrer le résultat à la fin.
 - Réponses courtes et concrètes, en français.
 - Garder le design, les textes et le fonctionnement actuels. Ne pas redessiner.
-- Avant de rendre la main : `node tests/parcours.cjs` (412 × 915), puis regarder les images de `tests/captures/` et corriger.
+- Avant de rendre la main : `node tests/moteur.cjs`, `node tests/parcours.cjs` et `node tests/programmes.cjs` (412 × 915), puis regarder les images de `tests/captures/` et corriger.
 
 ## Décidé
 - PWA publique sur GitHub Pages : https://loupiotte675.github.io/sport/ (branche `main`, à la racine).
@@ -12,7 +12,11 @@
 - Les vidéos montrent une vraie coach et le dépôt est public : ne pas les réutiliser ailleurs, garder `noindex`.
 
 ## Ce que l'appli doit garder
-- Séance du jour en 10, 15, 20 ou 30 minutes. Programme de 28 séances qui avance quand j'en fais une. Jamais de reproche.
+- Séance du jour en 10, 15, 20 ou 30 minutes. Six programmes, dont « Remise en forme » (28 séances, toujours 7 par semaine). Un programme avance quand j'en fais une séance, pas avec le calendrier. Pause, changement et reprise sans rien perdre. Jamais de reproche.
+- Questionnaire de 5 questions, modifiable dans Suivi. Ce que je ménage (genoux, dos, poignets, voisins) ne sort jamais dans une séance automatique.
+- Bouton « Changer » dans la liste et pendant la séance : même zone, même durée, « Juste cette fois » ou « Toujours ».
+- Un exercice en deux côtés va toujours avec son autre côté. Jamais plus de deux exercices avec sauts à la suite. Jamais la même zone deux jours de suite, sauf étirements et cou.
+- Aucun chiffre de calories ni de poids.
 - Séances par zone, séances à composer, exercices que je peux retirer, option sans sauts.
 - Mode flemme de 3 minutes, défi de la semaine, avis après la séance qui règle la difficulté.
 - Repos réglable (Automatique, Court, Aucun = 5 s) : la durée choisie reste juste, l'appli ajoute des exercices. Les séances composées ont leur propre effort et repos.
@@ -26,12 +30,17 @@
 - **Après chaque modification, changer `VERSION` dans `sw.js`**, sinon le téléphone garde l'ancienne version.
 - Le cache et le stockage sont partagés avec mes autres applis (même adresse) : ne toucher qu'aux caches `sport-` et à la clé `ma-seance`.
 
+## Fichiers
+- `data.js` : exercices, zones, défis. `programmes.js` : programmes, choses à ménager, exercices qui se ressemblent.
+- `moteur.js` : fabrique les séances (aucun affichage). `app.js` : écrans et lecteur.
+
 ## Ajouter un exercice
 1. Une ligne dans `data.js`.
 2. `videos/<id>.mp4` (sans son) et `videos/<id>.jpg`.
-3. Changer `VERSION` dans `sw.js`.
+3. S'il fait sauter, appuyer sur les mains ou faire une fente : le ranger dans `MENAGER` (`programmes.js`) ou mettre l'option `s`.
+4. Changer `VERSION` dans `sw.js`, et le total (123) dans les tests.
 
-Il manque les vidéos du burpee complet, des chevilles, du cou et de la « banane » (hollow hold). Ne pas les afficher avant.
+Il reste à trouver les chevilles et la vraie « banane » (hollow hold). Ne pas les afficher avant.
 
 ## Rappel du soir : pas fait
 Voulu : une notification entre 20 h et 22 h, seulement si je n'ai rien fait. Une PWA ne sait pas programmer
