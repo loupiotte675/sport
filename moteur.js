@@ -40,7 +40,10 @@ function reserve(zone,sem,g){
 const repos=r=>{const k=lire().repos;return k==="aucun"?5:k==="court"?Math.max(5,Math.round(r/2)):r};
 // semaine 1 facile, puis un peu plus d'effort ou un peu moins de repos. La 4e est plus légère.
 const EFFORT=[30,35,35,30,40,40],REPOS=[20,20,15,20,15,12];
-const charge=sem=>{const n=lire().niveau,s=Math.min(sem,5);const c=enCours&&enCours.cran&&s!==3?enCours.cran:0;return{eff:Math.max(20,EFFORT[s]+(n+c)*5),rep:repos(Math.max(10,REPOS[s]-(n+c)*3))}};
+const charge=sem=>{const n=lire().niveau,s=Math.min(sem,5);
+  // plan de plusieurs mois : l'effort monte et le repos baisse du début à la fin, jamais l'inverse
+  const c=enCours&&enCours.cran&&s!==3?enCours.cran:0,w=Math.min(sem,23),[e,r]=enCours&&enCours.mois?[30+5*Math.floor(w/5),20-Math.round(w*8/23)]:[EFFORT[s],REPOS[s]];
+  return{eff:Math.max(20,e+(n+c)*5),rep:repos(Math.max(10,r-(n+c)*3))}};
 // le temps qui reste est rendu aux exercices, 5 secondes à la fois (pareil des deux côtés), pour tomber juste
 function caler(L,T,ph){let g=T-total(L),avant;do{avant=g;for(let i=0;i<L.length;i++){if(L[i].ph!==ph)continue;const n=L[i+1]&&EX[L[i].id].paire===L[i+1].id?2:1;if(g>=5*n)for(let k=0;k<n;k++){L[i+k].s+=5;g-=5}i+=n-1}}while(g<avant);return L}
 const sautsFin=L=>{let n=0;while(n<L.length&&EX[L[L.length-1-n].id].saut)n++;return n};
@@ -91,7 +94,8 @@ function remplacants(L,i,zone,sem,g){const pl=places(L,i),e=EX[L[pl[0]].id],z=e.
 // ── programmes ──
 const nbSem=p=>PROGRAMMES[p].semaines.length,parSem=p=>PROGRAMMES[p].fixe?PROGRAMMES[p].type.length:Math.min(PROGRAMMES[p].type.length,(lire().q||{}).seances||PROGRAMMES[p].type.length);
 const nbSeances=p=>nbSem(p)*parSem(p);
-const zoneDe=(p,n)=>(lire().progs[p].ech||{})[n]||PROGRAMMES[p].type[n%parSem(p)];
+const typeDe=(p,n)=>{const G=PROGRAMMES[p],F=parSem(p),m=G.mois&&G.mois[Math.min(Math.floor(n/F)>>2,G.mois.length-1)];return(m?m[1]:G.type)[n%F]};
+const zoneDe=(p,n)=>(lire().progs[p].ech||{})[n]||typeDe(p,n);
 // deux jours de suite, jamais la même zone (sauf étirements et cou)
 const MUSCLES={jambes:["jambes"],fessiers:["jambes"],ventre:["ventre"],haut:["haut"],cardio:["cardio"],cardioventre:["cardio","ventre"],dosgainage:["haut","ventre"],complet:["complet"],etirement:[],cou:[],hanches:[],dos:["haut"]};
 const memes=(a,b)=>MUSCLES[a].some(m=>MUSCLES[b].includes(m));
@@ -103,4 +107,4 @@ function duJour(p,n,jour){const z=zoneDe(p,n),f=lire().fait,h=new Date(jour+"T12
   return{z:rec.includes("complet")?"etirement":"complet"}}
 // le nombre de séances par semaine change : on garde la même semaine et ce qui y est déjà fait
 const recaler=(n,av,ap)=>Math.floor(n/av)*ap+Math.min(n%av,ap);
-return{tous,total,info,menage,sansSauts,permis,ok,bloc,creer,flemme,repos,places,mettre,proposer,tropDeSauts,tropPareil,famille,nbSem,parSem,nbSeances,zoneDe,duJour,memes,recaler}});
+return{tous,total,info,menage,sansSauts,permis,ok,bloc,creer,flemme,repos,places,mettre,proposer,tropDeSauts,tropPareil,famille,nbSem,parSem,nbSeances,typeDe,zoneDe,duJour,memes,recaler}});

@@ -1,7 +1,21 @@
 // Les programmes, et ce qu'il faut ménager. Que des textes et des listes : la fabrication est dans moteur.js.
 // Options : fixe = toujours toutes ses séances par semaine, cran = un peu plus dur, sansSauts = jamais de saut même s'ils sont permis, avant = exercices à placer en premier, dès que la semaine les permet.
+// mois = un programme long, par mois de 4 semaines : [thème, séances de la semaine]. L'effort monte du début à la fin, sans semaine légère.
 // type = les séances de la semaine, dans l'ordre. semaines = [titre, petite étape, étape si les poignets sont à ménager]
 const PROGRAMMES={
+sixmois:{nom:"Mon plan de 6 mois",img:"k05",but:"un vrai changement en 6 mois",d:"Un thème par mois, de plus en plus fort.",note:"Un mois, c'est 4 semaines, et ça monte jusqu'au bout. Garde des jours de repos entre les séances. Si c'est trop, touche « Trop dur » à la fin.",mois:[
+["Lancer la machine",["complet","cardioventre","jambes","cardio","ventre"]],
+["Gagner du souffle",["cardio","complet","cardioventre","jambes","haut"]],
+["Des jambes et des bras solides",["complet","jambes","haut","cardioventre","fessiers"]],
+["Un ventre qui tient",["ventre","jambes","cardio","dosgainage","complet"]],
+["Passer la vitesse au-dessus",["complet","cardio","jambes","cardioventre","haut"]],
+["Le grand final",["cardioventre","jambes","haut","cardio","complet"]]],semaines:[
+["Prendre ses marques","Prends une photo de toi, pour comparer plus tard."],["Trouver ton rythme","Marche 20 minutes d'un bon pas, deux fois cette semaine."],["Pousser un peu","Tiens 30 secondes de gainage sur les avant-bras."],["Premier mois bouclé","Reprends la même photo qu'au début."],
+["Respirer mieux","Marche vite 15 minutes, sans pause."],["Tenir plus longtemps","Monte des escaliers pendant 3 minutes, à ton rythme."],["Accélérer","Marche sur place 2 minutes en montant bien les genoux."],["Le souffle est là","Fais une séance d'étirements en plus, au calme."],
+["Des bases solides","Fais 20 squats d'affilée, bien propres."],["Pousser et tirer","Fais 10 pompes, sur les pieds ou sur les genoux.","Tiens le superman 20 secondes, buste décollé."],["Un cran de plus","Tiens la position du squat 40 secondes."],["La moitié du chemin","Reprends la photo. Trois mois, ça se regarde."],
+["Le bon placement","Tiens 40 secondes de gainage, sans creuser le dos."],["Sur les côtés aussi","Tiens 20 secondes de gainage sur chaque côté."],["Tout tenir","Tiens 1 minute de gainage sur les avant-bras."],["Solide au milieu","Choisis ton étirement préféré et fais-le trois jours de suite."],
+["Remettre du rythme","Marche vite 30 minutes, sans pause."],["Enchaîner","Fais 30 squats d'affilée, sans te presser."],["Aller chercher plus loin","Essaie une séance de 30 minutes, si tu en fais moins d'habitude."],["Tenir la cadence","Dors une heure de plus, au moins deux nuits."],
+["Tout ce que tu as appris","Refais ton gainage le plus long. Combien de temps maintenant ?"],["Garder la qualité","Compte tes pompes d'affilée, sur les pieds ou sur les genoux.","Tiens le superman 30 secondes."],["La dernière montée","Fais 40 squats d'affilée, avec une pause au milieu si besoin."],["Voir le chemin parcouru","Reprends la photo du début et compare."]]},
 remise:{nom:"Remise en forme",img:"c03",but:"me remettre en forme",d:"Tout le corps, à ton rythme.",fixe:true,type:["jambes","ventre","haut","etirement","complet","cardio","etirement"],semaines:[
 ["Reprendre en douceur","Tiens 20 secondes de gainage sur les avant-bras."],["Prendre le rythme","Fais 10 squats d'affilée, sans te presser."],["Monter d'un cran","Tiens 30 secondes de gainage sur les avant-bras."],["Récupérer et mesurer","Refais 10 squats. C'est plus facile qu'au début ?"]]},
 ventre:{nom:"Perdre du ventre",img:"p02",but:"perdre du ventre",d:"Du cardio, tout le corps et des abdos.",note:"Les abdos musclent le ventre, mais c'est bouger tout le corps et bien manger qui le fait diminuer. C'est pour ça qu'il n'y a pas que des abdos ici.",type:["complet","cardioventre","jambes","cardio","ventre"],semaines:[
@@ -23,7 +37,7 @@ solide:{nom:"Ventre solide",img:"k07",but:"un ventre solide",d:"Gainage et abdos
 zero:{nom:"Zéro saut",img:"k02",but:"faire du cardio sans sauter",d:"Du cardio sans aucun saut, et sans bruit.",sansSauts:true,avant:["k01","k02","k05","k10"],type:["cardio","jambes","cardio","ventre","complet"],semaines:[
 ["Bouger sans bruit","Marche sur place 1 minute, en posant les pieds sans bruit."],["Prendre de l'ampleur","Marche vite 10 minutes, en balançant bien les bras."],["Enchaîner","Fais une séance en pouvant encore parler pendant l'effort."],["Semaine légère","Après un effort, respire lentement jusqu'à retrouver ton souffle."]]}};
 // si le premier choix n'est pas le bon : ce qui s'en rapproche le plus
-const VOISIN={remise:"ventre",ventre:"souffle",pecs:"dos",fessiers:"ventre",dos:"remise",souffle:"ventre",remise2:"remise",souplesse:"dos",solide:"ventre",zero:"souffle"};
+const VOISIN={remise:"ventre",ventre:"souffle",pecs:"dos",fessiers:"ventre",dos:"remise",souffle:"ventre",remise2:"remise",souplesse:"dos",solide:"ventre",zero:"souffle",sixmois:"ventre"};
 // ce qu'on propose en premier à la fin d'un programme
 const SUITE={remise:"remise2"};
 // à ménager. Les sauts sont coupés à part pour les genoux et les voisins.
@@ -43,3 +57,5 @@ ponts:[2,["f13","f14","f15","f16","f17","f18","m12","m13"]],
 debout:[3,["c03","c04","c05","c12","p08","p09","p10","f01","f02","f03","f04","f05","f06","h03","h06","h11","k01","k05","m01","m02","m03","m04","m05","m06","m07","m08","m09"]]};
 const POMPES=["u06","p05","p11","u01","u02","u13"],BRAS_ECH=["u03","u04","u05"];
 const SAUTS_S2=["h03","h06","h09","h10","h11","m03","g02"],DURS_S3=["u01","u02","k11","m10","m11","g01","g04","g05"];
+// un programme par mois a les séances de son premier mois comme base
+for(const p of Object.values(PROGRAMMES))if(p.mois)p.type=p.mois[0][1];

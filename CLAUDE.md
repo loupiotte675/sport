@@ -13,7 +13,7 @@
 - Les vidéos montrent une vraie coach et le dépôt est public : ne pas les réutiliser ailleurs, garder `noindex`.
 
 ## Ce que l'appli doit garder
-- Séance du jour en 10, 15, 20 ou 30 minutes. Dix programmes, dont « Remise en forme » (28 séances, toujours 7 par semaine) et sa suite « Remise en forme 2 ». « Zéro saut » n'a jamais de saut, même s'ils sont permis dans les réglages. Un programme avance quand j'en fais une séance, pas avec le calendrier. Pause, changement et reprise sans rien perdre. Jamais de reproche.
+- Séance du jour en 10, 15, 20 ou 30 minutes. Onze programmes, dont « Mon plan de 6 mois » (6 mois de 4 semaines, un thème par mois, sans semaine légère : je n'en veux pas, l'effort monte jusqu'au bout), « Remise en forme » (28 séances, toujours 7 par semaine) et sa suite « Remise en forme 2 ». « Zéro saut » n'a jamais de saut, même s'ils sont permis dans les réglages. Un programme avance quand j'en fais une séance, pas avec le calendrier. Pause, changement et reprise sans rien perdre. Jamais de reproche.
 - Questionnaire de 5 questions, modifiable dans Suivi. Ce que je ménage (genoux, dos, poignets, voisins) ne sort jamais dans une séance automatique.
 - Bouton « Changer » dans la liste et pendant la séance : même zone, même durée, « Juste cette fois » ou « Toujours ».
 - Un exercice en deux côtés va toujours avec son autre côté. Jamais plus de deux exercices avec sauts à la suite, ni trop d'exercices de suite sur les mêmes muscles (`FAMILLES` dans `programmes.js` : 2 en appui sur les bras, 3 squats…). Jamais la même zone deux jours de suite, sauf étirements et cou.
