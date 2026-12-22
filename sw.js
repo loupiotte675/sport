@@ -1,5 +1,5 @@
 // À changer à chaque modification de l'appli, sinon le téléphone garde l'ancienne version.
-const VERSION="sport-v13";
+const VERSION="sport-v14";
 // À changer seulement si une vidéo déjà en ligne est remplacée sous le même nom.
 const VIDEOS="sport-videos-v1";
 importScripts("data.js"); // donne EX, la liste des exercices

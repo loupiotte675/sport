@@ -1,5 +1,5 @@
 // AJOUTER UN EXERCICE : une ligne ci-dessous + videos/<id>.mp4 + videos/<id>.jpg, puis changer VERSION dans sw.js.
-// En attente de vidéos, donc pas encore affichés : chevilles, vraie banane (hollow hold).
+// En attente de vidéos, donc pas encore affichés : chevilles (rotations, équilibre), vraie banane (bras derrière la tête).
 // id | nom | zones | départ | mouvement | à éviter | options (s = saut, d = dynamique léger pour s'échauffer, x:id = l'autre côté)
 const BRUT=`e01|Cercles de bras|etirement|À genoux, assis sur les talons, dos droit.|Monte les bras devant toi, puis redescends-les par les côtés.|Cambrer le dos quand les bras montent.|d
 e02|Jambe tendue, droite|etirement|Assis, une jambe tendue sur le côté, l'autre pliée.|Penche le buste vers le pied et attrape ce que tu peux.|Tirer par à-coups. Reste immobile et respire.|x:e03
@@ -123,11 +123,39 @@ f14|Pont sur une jambe, côté 1|jambes fessiers|Sur le dos, un pied au sol, l'a
 f15|Pont sur une jambe, côté 2|jambes fessiers|Sur le dos, l'autre pied au sol.|Monte le bassin, puis redescends sans le poser.|Laisser une hanche tomber.|y
 f16|Pont, pieds serrés|jambes fessiers|Sur le dos, genoux pliés, pieds joints.|Monte le bassin en gardant les genoux ensemble, puis redescends.|Écarter les genoux.|
 f17|Pont, jambe tendue alternée|jambes fessiers|En pont, bassin levé.|Tends une jambe, repose le pied, puis tends l'autre.|Laisser le bassin descendre.|
-f18|Pont tenu|jambes fessiers|Sur le dos, genoux pliés, bassin levé.|Serre les fessiers et tiens la position.|Retenir ta respiration.|`;
+f18|Pont tenu|jambes fessiers|Sur le dos, genoux pliés, bassin levé.|Serre les fessiers et tiens la position.|Retenir ta respiration.|
+k01|Squat, bras vers le ciel|cardio jambes|Debout, pieds plus larges que les épaules.|Descends en squat, mains vers le sol, puis remonte en levant les bras.|Arrondir le dos en bas. Garde la poitrine ouverte.|d
+k02|Burpee sans saut|cardio|Debout, pieds écartés comme le bassin.|Pose les mains, recule un pied puis l'autre, reviens pareil et lève les bras.|Creuser le dos en planche. Va à ton rythme.|
+k03|Planche, fesses vers les talons|ventre haut|En planche, bras tendus.|Recule les fesses vers les talons en pliant les genoux, puis reviens en planche.|Poser les genoux. Ils restent juste au-dessus du sol.|
+k04|Planche, main vers le pied|ventre haut|En planche, bras tendus.|Monte les fesses et touche une jambe avec la main opposée, reviens, puis change.|Forcer pour toucher le pied. Le tibia suffit.|
+k05|Squat large, grand cercle des bras|cardio jambes|Debout, pieds très écartés, bras en l'air.|Ouvre les bras en descendant en squat, puis remonte-les au-dessus de la tête.|Laisser les genoux rentrer vers l'intérieur.|d
+k06|Crunch étoile|ventre|Sur le dos, bras et jambes tendus, décollés du sol.|Lève un bras et la jambe opposée l'un vers l'autre, reviens, puis change.|Creuser le bas du dos. Monte un peu les jambes si c'est dur.|
+k07|Banane facile|ventre|Sur le dos, jambes tendues et levées, épaules décollées.|Tends les bras vers les jambes et tiens la position.|Creuser le bas du dos. Plus les jambes sont hautes, plus c'est facile.|
+k08|Gainage araignée|ventre|En gainage sur les avant-bras.|Amène un genou vers le coude du même côté, reviens, puis change.|Monter les fesses.|
+k09|Planche araignée|ventre cardio|En planche, bras tendus.|Amène un genou vers le coude du même côté, reviens, puis change.|Balancer le bassin d'un côté à l'autre.|
+k10|Planche, pas de côté|cardio ventre|En planche, bras tendus.|Avance les pieds vers un coude en marchant, reviens, puis va de l'autre côté.|Sauter. Ici, on marche, sans bruit.|
+k11|Planche longue|ventre haut|En planche, mains posées loin devant les épaules.|Serre le ventre et les fessiers, et tiens.|Creuser le dos. Rapproche les mains si c'est trop dur.|
+m01|Squat large, montée sur les pointes|jambes|Pieds très écartés, pointes vers l'extérieur.|Descends en squat, remonte, et finis sur la pointe des pieds.|Partir en avant sur les pointes. Monte droit.|
+m02|Squat tenu, talons levés|jambes|En squat large, bras devant.|Reste en bas et lève un talon, repose-le, puis lève l'autre.|Remonter pendant l'exercice.|
+m03|Squat sauté, pieds larges et serrés|cardio jambes|En squat, pieds écartés.|Saute et atterris pieds serrés en squat, puis saute et reviens large.|Atterrir jambes raides.|s
+m04|Squat tenu|jambes fessiers|Pieds écartés comme les épaules, bras devant.|Descends en squat et tiens, sans bouger.|Décoller les talons. Remonte un peu si ça brûle trop.|
+m05|Jambe levée sur le côté, côté 1|jambes fessiers|Debout sur une jambe, genou un peu plié.|Lève l'autre jambe sur le côté, puis ramène-la sans la poser.|Te pencher pour monter plus haut.|x:m06
+m06|Jambe levée sur le côté, côté 2|jambes fessiers|Debout sur l'autre jambe, genou un peu plié.|Même chose avec l'autre jambe.|Te pencher pour monter plus haut.|y
+m07|Fente sur le côté, côté 1|jambes fessiers|Debout, pieds très écartés.|Plie un genou en gardant l'autre jambe tendue, puis remonte.|Laisser le genou plié rentrer vers l'intérieur.|x:m08
+m08|Fente sur le côté, côté 2|jambes fessiers|Debout, pieds très écartés.|Même chose de l'autre côté.|Laisser le genou plié rentrer vers l'intérieur.|y
+m09|Petits squats|jambes fessiers|En squat, bras devant.|Reste bas et fais de petits mouvements de haut en bas.|Te relever complètement entre deux.|
+m10|Planche de côté, jambe qui monte, côté 1|ventre fessiers|Sur le côté, bras tendu, main sous l'épaule.|Lève la jambe du dessus, puis redescends-la.|Laisser le bassin tomber. Pose le genou du bas si besoin.|x:m11
+m11|Planche de côté, jambe qui monte, côté 2|ventre fessiers|De l'autre côté, bras tendu, main sous l'épaule.|Même chose avec l'autre jambe.|Laisser le bassin tomber. Pose le genou du bas si besoin.|y
+m12|Pont tenu sur une jambe, côté 1|jambes fessiers|Sur le dos, un pied au sol, l'autre jambe tendue vers le haut.|Monte le bassin et tiens, hanches bien droites.|Laisser une hanche tomber.|x:m13
+m13|Pont tenu sur une jambe, côté 2|jambes fessiers|Sur le dos, l'autre pied au sol.|Monte le bassin et tiens, hanches bien droites.|Laisser une hanche tomber.|y
+m14|Jambes levées, sur le ventre|jambes fessiers|Sur le ventre, front sur les mains, jambes tendues.|Serre les fessiers et lève les deux jambes, puis redescends un peu.|Donner des à-coups avec le dos.|
+m15|Talons qui se touchent, sur le ventre|jambes fessiers|Sur le ventre, jambes tendues et décollées.|Écarte un peu les pieds et tape-les l'un contre l'autre.|Monter trop haut. Quelques centimètres suffisent.|
+m16|Une jambe après l'autre, sur le ventre|jambes fessiers|Sur le ventre, jambes tendues et décollées.|Monte une jambe un peu plus haut, reviens, puis l'autre.|Tourner le bassin. Il reste collé au sol.|
+m17|Jambes tenues, sur le ventre|jambes fessiers|Sur le ventre, front sur les mains.|Décolle les deux jambes tendues et tiens la position.|Retenir ta respiration.|`;
 const EX={};BRUT.split("\n").forEach(l=>{const[id,nom,z,a,b,c,o=""]=l.split("|");EX[id]={id,nom,z:z.split(" "),a,b,c,saut:/^s/.test(o),dyn:/^s?d$/.test(o),paire:(o.match(/x:(\w+)/)||[])[1],second:o==="y"}});
 EX.p09.z.push("fessiers");
 // nom, image, description, et t = ce que la séance travaille
 const ZONES={complet:{nom:"Corps entier",img:"c02",d:"Un peu de tout, idéal pour reprendre",t:"les jambes, le haut du corps et le ventre"},jambes:{nom:"Jambes",img:"p09",d:"Squats, fentes, ponts",t:"les cuisses et les fessiers"},fessiers:{nom:"Fessiers",img:"f13",d:"Ponts, fentes, kickbacks",t:"les fessiers et les hanches"},ventre:{nom:"Ventre",img:"p02",d:"Crunchs, planches, gainage",t:"les abdos et la taille"},haut:{nom:"Pecs, bras et dos",img:"p05",d:"Pompes, superman, triceps",t:"les pecs, les bras et le dos"},cardio:{nom:"Cardio",img:"c01",d:"Pour transpirer sans matériel",t:"le souffle et le cœur"},cou:{nom:"Cou et posture",img:"n03",d:"Relâcher la nuque, ouvrir les épaules",t:"le cou, les épaules et le haut du dos"},etirement:{nom:"Étirements",img:"e08",d:"Souplesse et retour au calme",t:"la souplesse"}};
 // séances mixtes des programmes, pas affichées dans l'onglet Séances
-const MIXTES={cardioventre:{nom:"Cardio et ventre",t:"le souffle et les abdos"},dosgainage:{nom:"Dos et gainage",t:"le dos et le ventre, pour mieux te tenir"}};
-const DEFIS=[["Tiens 5 minutes de gainage",["c10","p13","p14","p15","p06","h14","s10","s11","s12","s13","s14","s15","s16","u15","u16","u17"],300],["Fais 6 minutes de squats",["c03","c04","p08","p09","p10","c12","f05","f06","h03","h06","h11"],360],["Fais 4 minutes de pompes",["p05","p11","u01","u02","u06","u13","u14"],240],["Étire-toi 10 minutes",Object.keys(EX).filter(i=>EX[i].z[0]==="etirement"),600],["Fais 5 minutes de crunchs",["p01","p02","c07","c08","p03","s02","s04","s05","s09"],300],["Fais 3 minutes de burpees",["h09"],180]];
+const MIXTES={cardioventre:{nom:"Cardio et ventre",t:"le souffle et les abdos"},dosgainage:{nom:"Dos et gainage",t:"le dos et le ventre, pour mieux te tenir"},dos:{nom:"Dos",t:"le dos et les fessiers, pour équilibrer les abdos"},hanches:{nom:"Hanches et dos",t:"la souplesse des hanches et du dos"}};
+const DEFIS=[["Tiens 5 minutes de gainage",["c10","p13","p14","p15","p06","h14","s10","s11","s12","s13","s14","s15","s16","u15","u16","u17","k03","k04","k08","k09","k11","m10","m11"],300],["Fais 6 minutes de squats",["c03","c04","p08","p09","p10","c12","f05","f06","h03","h06","h11","k01","k05","m01","m02","m04","m09"],360],["Fais 4 minutes de pompes",["p05","p11","u01","u02","u06","u13","u14"],240],["Étire-toi 10 minutes",Object.keys(EX).filter(i=>EX[i].z[0]==="etirement"),600],["Fais 5 minutes de crunchs",["p01","p02","c07","c08","p03","s02","s04","s05","s09"],300],["Fais 3 minutes de burpees",["h09","k02"],180]];

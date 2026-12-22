@@ -12,7 +12,7 @@
 - Les vidéos montrent une vraie coach et le dépôt est public : ne pas les réutiliser ailleurs, garder `noindex`.
 
 ## Ce que l'appli doit garder
-- Séance du jour en 10, 15, 20 ou 30 minutes. Six programmes, dont « Remise en forme » (28 séances, toujours 7 par semaine). Un programme avance quand j'en fais une séance, pas avec le calendrier. Pause, changement et reprise sans rien perdre. Jamais de reproche.
+- Séance du jour en 10, 15, 20 ou 30 minutes. Dix programmes, dont « Remise en forme » (28 séances, toujours 7 par semaine) et sa suite « Remise en forme 2 ». « Zéro saut » n'a jamais de saut, même s'ils sont permis dans les réglages. Un programme avance quand j'en fais une séance, pas avec le calendrier. Pause, changement et reprise sans rien perdre. Jamais de reproche.
 - Questionnaire de 5 questions, modifiable dans Suivi. Ce que je ménage (genoux, dos, poignets, voisins) ne sort jamais dans une séance automatique.
 - Bouton « Changer » dans la liste et pendant la séance : même zone, même durée, « Juste cette fois » ou « Toujours ».
 - Un exercice en deux côtés va toujours avec son autre côté. Jamais plus de deux exercices avec sauts à la suite. Jamais la même zone deux jours de suite, sauf étirements et cou.
@@ -38,9 +38,9 @@
 1. Une ligne dans `data.js`.
 2. `videos/<id>.mp4` (sans son) et `videos/<id>.jpg`.
 3. S'il fait sauter, appuyer sur les mains ou faire une fente : le ranger dans `MENAGER` (`programmes.js`) ou mettre l'option `s`.
-4. Changer `VERSION` dans `sw.js`, et le total (123) dans les tests.
+4. Changer `VERSION` dans `sw.js`, et le total (151) dans les tests.
 
-Il reste à trouver les chevilles et la vraie « banane » (hollow hold). Ne pas les afficher avant.
+151 exercices : la banane facile et les mollets sont faits. Il ne reste à trouver que les chevilles (rotations, équilibre) et la vraie banane, bras derrière la tête. Ne pas les afficher avant.
 
 ## Rappel du soir : pas fait
 Voulu : une notification entre 20 h et 22 h, seulement si je n'ai rien fait. Une PWA ne sait pas programmer

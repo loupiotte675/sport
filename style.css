@@ -57,3 +57,4 @@ nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:
 .fondq{position:fixed;inset:0;z-index:20;background:#0d2f3399;display:flex;align-items:flex-end;justify-content:center}.quest{width:100%;max-width:520px;background:var(--fond);color:var(--nuit);border-radius:26px 26px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom))}.quest p{margin:8px 0 20px}
 @media(orientation:landscape)and (max-height:520px){.lect{max-width:none;flex-direction:row;flex-wrap:wrap}.lect .prog{width:100%}.lect .media{height:calc(100% - 7px)}.lect .bas{height:calc(100% - 7px)}.temps{font-size:76px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.qz .go{position:sticky;bottom:12px;z-index:2}

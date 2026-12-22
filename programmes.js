@@ -1,4 +1,5 @@
 // Les programmes, et ce qu'il faut ménager. Que des textes et des listes : la fabrication est dans moteur.js.
+// Options : fixe = toujours toutes ses séances par semaine, cran = un peu plus dur, sansSauts = jamais de saut même s'ils sont permis, avant = exercices à placer en premier.
 // type = les séances de la semaine, dans l'ordre. semaines = [titre, petite étape, étape si les poignets sont à ménager]
 const PROGRAMMES={
 remise:{nom:"Remise en forme",img:"c03",but:"me remettre en forme",d:"Tout le corps, à ton rythme.",fixe:true,type:["jambes","ventre","haut","etirement","complet","cardio","etirement"],semaines:[
@@ -12,16 +13,26 @@ fessiers:{nom:"Fessiers fermes",img:"f13",but:"des fessiers plus fermes",d:"Pont
 dos:{nom:"Dos et cou",img:"n07",but:"un dos et un cou qui vont bien",d:"Relâcher la nuque, renforcer le dos et le ventre.",type:["cou","dosgainage","etirement","cou","complet"],semaines:[
 ["Relâcher","Tourne la tête des deux côtés, lentement. C'est plus souple ?"],["Se tenir droit","Pendant une journée, lève-toi une fois par heure pour bouger."],["Renforcer","Tiens 20 secondes de gainage sur les avant-bras."],["Semaine légère","Choisis ton étirement préféré et fais-le trois jours de suite."]]},
 souffle:{nom:"Du souffle",img:"h01",but:"retrouver du souffle",d:"Du cardio par petites touches, de plus en plus long.",type:["cardio","complet","cardio","jambes","cardioventre"],semaines:[
-["Trouver ton rythme","Fais une séance en pouvant encore parler pendant l'effort."],["Tenir plus longtemps","Marche vite 10 minutes, sans pause."],["Accélérer","Marche sur place 1 minute en montant bien les genoux."],["Semaine légère","Après un effort, respire lentement jusqu'à retrouver ton souffle."]]}};
+["Trouver ton rythme","Fais une séance en pouvant encore parler pendant l'effort."],["Tenir plus longtemps","Marche vite 10 minutes, sans pause."],["Accélérer","Marche sur place 1 minute en montant bien les genoux."],["Semaine légère","Après un effort, respire lentement jusqu'à retrouver ton souffle."]]},
+remise2:{nom:"Remise en forme 2",img:"k01",but:"aller plus loin après la remise en forme",choix:"Passer un cran au-dessus",d:"La suite de « Remise en forme », un cran plus dur.",note:"C'est la suite de « Remise en forme ». Si tu reprends tout juste, commence plutôt par le premier.",cran:1,type:["complet","cardio","jambes","ventre","haut"],semaines:[
+["Repartir sur de bonnes bases","Tiens 30 secondes de gainage sur les avant-bras."],["Un peu plus de rythme","Fais 15 squats d'affilée, sans te presser."],["Tenir plus longtemps","Tiens la position du squat 20 secondes, aussi haut que tu veux."],["Semaine légère","Marche 20 minutes tranquillement, le jour que tu veux."],["Un cran plus dur","Tiens 45 secondes de gainage sur les avant-bras."],["Voir le chemin parcouru","Fais 20 squats d'affilée. Pense à ta première séance."]]},
+souplesse:{nom:"Souplesse",img:"e02",but:"gagner en souplesse",d:"Étirer les hanches, le dos et le cou, sans forcer.",type:["hanches","cou","etirement","hanches","cou"],semaines:[
+["Respirer et relâcher","Penche-toi vers tes pieds, sans forcer, et regarde où arrivent tes mains."],["Ouvrir les hanches","Tiens ton étirement préféré 40 secondes, en soufflant lentement."],["Dérouler le dos","Assis sur une chaise, tourne le buste 5 fois de chaque côté, lentement."],["Mesurer, tout en douceur","Penche-toi de nouveau vers tes pieds. Tes mains vont plus loin ?"]]},
+solide:{nom:"Ventre solide",img:"k07",but:"un ventre solide",d:"Gainage et abdos, avec du dos pour équilibrer.",type:["ventre","dos","ventre","etirement","complet"],semaines:[
+["Trouver la bonne position","Tiens 20 secondes de gainage sur les avant-bras, sans creuser le dos."],["Ajouter du mouvement","Fais 10 crunchs lents, en soufflant quand tu montes."],["Tenir bon","Tiens 40 secondes de gainage sur les avant-bras."],["Récupérer et mesurer","Refais 20 secondes de gainage. C'est plus facile qu'au début ?"]]},
+zero:{nom:"Zéro saut",img:"k02",but:"faire du cardio sans sauter",d:"Du cardio sans aucun saut, et sans bruit.",sansSauts:true,avant:["k01","k02","k05","k10"],type:["cardio","jambes","cardio","ventre","complet"],semaines:[
+["Bouger sans bruit","Marche sur place 1 minute, en posant les pieds sans bruit."],["Prendre de l'ampleur","Marche vite 10 minutes, en balançant bien les bras."],["Enchaîner","Fais une séance en pouvant encore parler pendant l'effort."],["Semaine légère","Après un effort, respire lentement jusqu'à retrouver ton souffle."]]}};
 // si le premier choix n'est pas le bon : ce qui s'en rapproche le plus
-const VOISIN={remise:"ventre",ventre:"souffle",pecs:"dos",fessiers:"ventre",dos:"remise",souffle:"ventre"};
+const VOISIN={remise:"ventre",ventre:"souffle",pecs:"dos",fessiers:"ventre",dos:"remise",souffle:"ventre",remise2:"remise",souplesse:"dos",solide:"ventre",zero:"souffle"};
+// ce qu'on propose en premier à la fin d'un programme
+const SUITE={remise:"remise2"};
 // à ménager. Les sauts sont coupés à part pour les genoux et les voisins.
 const MENAGER={
-genoux:{nom:"Mes genoux",d:"Pas de sauts ni de fentes",dit:"sans sauts ni fentes pour tes genoux",sauts:true,non:["c05","f01","f02","f03","f04","e07","e09","c13","c14"]},
-dos:{nom:"Mon dos",d:"Pas de grands relevés de jambes",dit:"sans les exercices durs pour le dos",non:["s01","s02","s03","s06","s07","u01","f12"]},
-poignets:{nom:"Mes poignets",d:"Gainage sur les avant-bras, pas de pompes",dit:"sans appui sur les mains pour tes poignets",non:["c02","c09","p05","p06","p11","p14","p15","s17","h04","h05","h07","h08","h09","h12","h13","h14","u01","u02","u06","u13","u14","u15","u16","u17","e04","e05","c15"]},
+genoux:{nom:"Mes genoux",d:"Pas de sauts ni de fentes",dit:"sans sauts ni fentes pour tes genoux",sauts:true,non:["c05","f01","f02","f03","f04","e07","e09","c13","c14","m07","m08"]},
+dos:{nom:"Mon dos",d:"Pas de grands relevés de jambes",dit:"sans les exercices durs pour le dos",non:["s01","s02","s03","s06","s07","u01","f12","k06","k07","k11","m14","m15","m16","m17"]},
+poignets:{nom:"Mes poignets",d:"Gainage sur les avant-bras, pas de pompes",dit:"sans appui sur les mains pour tes poignets",non:["c02","c09","p05","p06","p11","p14","p15","s17","h04","h05","h07","h08","h09","h12","h13","h14","u01","u02","u06","u13","u14","u15","u16","u17","e04","e05","c15","k02","k03","k04","k09","k10","k11","m10","m11"]},
 voisins:{nom:"Mes voisins",d:"Pas de sauts",dit:"sans sauts pour tes voisins",sauts:true,non:[]}};
 // exercices qui se ressemblent : le premier passe toujours devant
-const SEMBLABLES=[["p02","c07","s04"],["u07","p12","c11"],["p13","c10","s16"],["p14","h14"],["p06","s17","h12"],["p01","c08"],["p10","c03"],["n13","e06"],["n06","e01"]];
+const SEMBLABLES=[["p02","c07","s04"],["u07","p12","c11"],["p13","c10","s16"],["p14","h14"],["p06","s17","h12"],["p01","c08"],["p10","c03"],["n13","e06"],["n06","e01"],["k07","p04"],["k09","k08"],["f12","m14"],["f11","m16"],["f06","m09"]];
 const POMPES=["u06","p05","p11","u01","u02","u13"],BRAS_ECH=["u03","u04","u05"];
-const SAUTS_S2=["h03","h06","h09","h10","h11"],POMPES_S3=["u01","u02"];
+const SAUTS_S2=["h03","h06","h09","h10","h11","m03"],DURS_S3=["u01","u02","k11","m10","m11"];

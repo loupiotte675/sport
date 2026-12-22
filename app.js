@@ -32,11 +32,11 @@ const prog=()=>D.progs[D.prog],semDe=n=>Math.floor(n/M.parSem(D.prog)),semaine=(
 const etape=(p,w)=>{const e=PROGRAMMES[p].semaines[w];return e[2]&&M.menage().includes("poignets")?e[2]:e[1]};
 function seanceJour(n=prog().n){const P=prog(),{z,m}=n===P.n?M.duJour(D.prog,n,iso()):{z:M.zoneDe(D.prog,n)},S={z,m,titre:M.info(z).nom,prog:D.prog,jour:n,sem:semDe(n)},C=P.cours;
   // une séance où j'ai changé un exercice reste telle quelle jusqu'à ce qu'elle soit faite
-  S.L=C&&C.n===n&&C.z===z&&C.duree===D.duree&&C.repos===D.repos&&C.L.every(x=>EX[x.id]&&ok(x.id,S.sem))?C.L:creer(z,D.duree,n*31+5+(P.tour||0)*97,S.sem);return S}
+  S.L=C&&C.n===n&&C.z===z&&C.duree===D.duree&&C.repos===D.repos&&C.L.every(x=>EX[x.id]&&ok(x.id,S.sem))?C.L:creer(z,D.duree,n*31+5+(P.tour||0)*97,S.sem,D.prog);return S}
 const flemme=M.flemme;
 // ───────── changer un exercice ─────────
 function changer(S,i,apres,annule){
-  const L=S.L,pl=M.places(L,i),vieux=L[pl[0]].id,l=M.proposer(L,i,S.z,S.sem||0,Math.floor(Math.random()*9999)),duree=L[pl[0]].s;
+  const L=S.L,pl=M.places(L,i),vieux=L[pl[0]].id,l=M.proposer(L,i,S.z,S.sem||0,Math.floor(Math.random()*9999),S.prog),duree=L[pl[0]].s;
   const{b,f}=fenetre("choix",`<div class="titre"><h1>Changer d'exercice</h1><p class="g">À la place de : ${nomBloc(vieux)}</p></div><p class="mal">Une douleur ? Arrête cet exercice tout de suite et prends-en un autre. Si elle reste, parles-en à un médecin.</p><div class="grille">${l.map((g,k)=>`<button data-k="${k}">${film(g[0])}<h3>${nomBloc(g[0])}</h3><span class="g pt">${g.length>1?`${duree} s de chaque côté`:pl.length>1?`2 fois ${duree} s`:`${duree} s`}</span></button>`).join("")}</div><div class="fixe"><button class="dou" id="garde">Garder l'exercice</button></div>`,annule);
   lancerVideos(b);$("#garde",b).onclick=f(annule);
   b.querySelectorAll("[data-k]").forEach(c=>c.onclick=()=>{const g=l[+c.dataset.k],fin=toujours=>f(()=>{
@@ -48,7 +48,7 @@ let onglet="jour";
 function vue(h,o,ret,plein){app.innerHTML=h;document.body.classList.toggle("plein",!!plein);arriere=ret||(o&&o!=="jour"?jour:null);garder();if(o)onglet=o;nav.querySelectorAll("button").forEach(b=>b.dataset.o===onglet?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);lancerVideos(app)}
 const clic=(s,f)=>app.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
 const choixDuree=()=>`<div class="durees" role="group" aria-label="Durée">${[10,15,20,30].map(m=>`<button data-m="${m}" aria-pressed="${D.duree===m}">${m} <small>min</small></button>`).join("")}</div>`;
-const grille=(p,w0,w1)=>{const F=M.parSem(p),n=D.progs[p]?D.progs[p].n:0,P=D.progs[p]||{};return`<div class="plan" style="grid-template-columns:repeat(${F},1fr)">${Array.from({length:F*(w1-w0)},(_,k)=>{const i=w0*F+k,z=(P.ech||{})[i]||PROGRAMMES[p].type[i%F];return`<button data-n="${i}" class="${i<n?"f":i===n?"a":""} ${z==="etirement"||z==="cou"?"l":""}" aria-label="Séance ${i+1}, ${M.info(z).nom}${i<n?", faite":""}">${i+1}</button>`}).join("")}</div>`};
+const grille=(p,w0,w1)=>{const F=M.parSem(p),n=D.progs[p]?D.progs[p].n:0,P=D.progs[p]||{};return`<div class="plan" style="grid-template-columns:repeat(${F},1fr)">${Array.from({length:F*(w1-w0)},(_,k)=>{const i=w0*F+k,z=(P.ech||{})[i]||PROGRAMMES[p].type[i%F];return`<button data-n="${i}" class="${i<n?"f":i===n?"a":""} ${["etirement","cou","hanches"].includes(z)?"l":""}" aria-label="Séance ${i+1}, ${M.info(z).nom}${i<n?", faite":""}">${i+1}</button>`}).join("")}</div>`};
 function defi(){// un défi impossible avec mes réglages laisse sa place au suivant
   let k=(numSem()+4)%DEFIS.length;for(let t=0;t<DEFIS.length&&!DEFIS[k][1].some(i=>ok(i));t++)k=(k+1)%DEFIS.length;
   const df=DEFIS[k],l=lundi(),fs=D.fait.filter(x=>x.d>=l).reduce((a,x)=>a+Object.entries(x.ex||{}).reduce((b,[i,s])=>b+(df[1].includes(i)?s:0),0),0);
@@ -85,10 +85,10 @@ function bilanProg(){
   vue(`${film(PROGRAMMES[p].img)}<div class="titre"><p class="phrase"><b>${PROGRAMMES[p].nom}</b>, c'est fait : <b>${pl(n,"séance")}</b> et <b>${pl(min,"minute")}</b> d'effort.</p></div>${top.length?`<h2 class="p" style="margin-bottom:8px">Tes exercices les plus faits</h2>${top.map(([i,s])=>`<div class="ligne">${img(i)}<h3>${nomBloc(i)}</h3><span class="g">${mn(s)} min</span></div>`).join("")}`:""}
   <section class="bloc" style="padding:0"><h2 class="p">Et maintenant ?</h2>${suite(p).map(x=>carteProg(x)).join("")}</section><div class="p"><button class="dou" id="rec">Refaire le même programme</button><button class="dou" id="tous">Voir tous les programmes</button></div>`,"",jour);
   clic("[data-g]",b=>prendre(b.dataset.g));$("#rec").onclick=()=>{recommencer();jour()};$("#tous").onclick=()=>listeProg(bilanProg)}
-const suite=p=>[...new Set([...((D.q||{}).buts||[]),VOISIN[p],VOISIN[VOISIN[p]],"remise","pecs"])].filter(x=>x!==p).slice(0,2);
+const suite=p=>[...new Set([SUITE[p],...((D.q||{}).buts||[]),VOISIN[p],VOISIN[VOISIN[p]],"remise","pecs"])].filter(x=>x&&x!==p).slice(0,2);
 // ───────── questionnaire ─────────
 const QUESTIONS=[
-{k:"buts",t:"Qu'est-ce que tu veux d'abord ?",d:"Un ou deux choix. Le premier compte le plus.",max:2,c:["ventre","pecs","fessiers","dos","souffle","remise"].map(p=>[p,maj(PROGRAMMES[p].but)])},
+{k:"buts",t:"Qu'est-ce que tu veux d'abord ?",d:"Un ou deux choix, le premier compte le plus. Descends pour voir les 10.",max:2,c:["ventre","pecs","fessiers","dos","souffle","remise","remise2","souplesse","solide","zero"].map(p=>[p,PROGRAMMES[p].choix||maj(PROGRAMMES[p].but)])},
 {k:"seances",t:"Combien de séances par semaine ?",d:"Vise bas : tu peux toujours en faire plus.",c:[2,3,4,5].map(n=>[n,n+" séances"])},
 {k:"duree",t:"Combien de temps à chaque fois ?",d:"Tu pourras changer chaque jour.",c:[10,15,20,30].map(n=>[n,n+" minutes"])},
 {k:"niveau",t:"Tu en es où ?",d:"Ton avis après chaque séance corrigera.",c:[[-1,"Je reprends"],[0,"Moyen"],[1,"En forme"]]},
