@@ -15,6 +15,8 @@
 - Séance du jour en 10, 15, 20 ou 30 minutes. Programme de 28 séances qui avance quand j'en fais une. Jamais de reproche.
 - Séances par zone, séances à composer, exercices que je peux retirer, option sans sauts.
 - Mode flemme de 3 minutes, défi de la semaine, avis après la séance qui règle la difficulté.
+- Repos réglable (Automatique, Court, Aucun = 5 s) : la durée choisie reste juste, l'appli ajoute des exercices. Les séances composées ont leur propre effort et repos.
+- Les fonctions doivent se voir : boutons avec du texte, pas seulement une icône.
 - Vidéos sans son, un seul bip au début et un à la fin de chaque exercice.
 - Vraie date et heure du téléphone, zéro pub, zéro compte. Progression dans le téléphone (clé `ma-seance`).
 - Le bouton retour du téléphone ferme l'écran ouvert et demande avant d'arrêter une séance.
