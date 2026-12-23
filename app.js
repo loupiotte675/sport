@@ -7,7 +7,9 @@ try{D={...DEF,...JSON.parse(localStorage.getItem(CLE)||"{}")}}catch(e){garde=fal
 // l'ancien programme de 28 séances devient « Remise en forme », au même endroit
 function migrer(){if(!Sons.NOMS[D.son])D.son="cloche";if(!Sons.VOLUMES[D.volume])D.volume="fort";if(!D.progs||typeof D.progs!=="object"){const n=D.plan||0;D.progs={remise:{n:n%28,tour:Math.floor(n/28),ech:{}}}}for(const k in D.progs)if(!PROGRAMMES[k])delete D.progs[k];if(!PROGRAMMES[D.prog]||!D.progs[D.prog]){D.prog="remise";D.progs.remise=D.progs.remise||{n:0,tour:0,ech:{}}}}
 migrer();
-const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){garde=false}};
+// le service worker ne lit pas localStorage : on lui laisse le dernier jour de sport dans un petit cache
+const noterJour=()=>{try{caches.open("sport-etat").then(c=>c.put("dernier-jour",new Response(D.fait.map(x=>x.d).sort().pop()||""))).catch(()=>{})}catch(e){}};noterJour();
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){garde=false}noterJour()};
 // vraie date
 const iso=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,maj=s=>s[0].toUpperCase()+s.slice(1);
 const lundi=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
@@ -157,8 +159,9 @@ function suivi(){
   <section class="bloc"><h2>Réglages</h2><label class="regle"><span><b>Exercices avec sauts</b><br><span class="g pt">${bloqueSauts?"Coupés pour ménager "+bloqueSauts+". Ça se change dans tes réponses":"Coupe-les pour les voisins ou les genoux"}</span></span><input type="checkbox" id="sa" ${D.sauts&&!bloqueSauts?"checked":""} ${bloqueSauts?"disabled":""}></label><label class="regle"><span><b>Bips</b><br><span class="g pt">Au début et à la fin de chaque exercice</span></span><input type="checkbox" id="so" ${D.sons?"checked":""}></label>
   <div class="sons">${Object.entries(Sons.NOMS).map(([k,n])=>`<div><button class="chx" data-son="${k}"><i></i>${n}</button><button class="chg" data-ec="${k}" aria-label="Écouter ${n}">Écouter</button></div>`).join("")}<b>Volume</b><div class="durees" role="group" aria-label="Volume des sons">${Object.entries(Sons.VOLUMES).map(([k,n])=>`<button data-vol="${k}">${n}</button>`).join("")}</div><p class="g pt">Pas de son ? Monte le volume multimédia</p></div>
   <div class="regle rep"><span><b>Repos entre les exercices</b><br><span class="g pt" id="rt"></span></span><div class="durees" role="group" aria-label="Repos entre les exercices">${[["auto","Automatique"],["court","Court"],["aucun","Aucun"]].map(([k,n])=>`<button data-r="${k}">${n}</button>`).join("")}</div></div>
+  <div class="regle rap" id="rappel"></div>
   <div class="regle"><span><b>Sauvegarde</b><br><span class="g pt">${garde?"Utile si tu changes de téléphone":"Ce navigateur ne garde pas ta progression : pense à la sauvegarder"}</span></span></div><button class="dou" id="ex">Télécharger ma sauvegarde</button><button class="dou" id="im">Remettre une sauvegarde</button><input type="file" id="fi" accept=".json,application/json" hidden><p class="g pt" id="msg" role="status" style="margin-top:10px"></p></section>`,"suivi");
-  $("#mp").onclick=()=>pageProg(suivi);$("#qz").onclick=()=>quest(0,null,suivi);
+  rappel();$("#mp").onclick=()=>pageProg(suivi);$("#qz").onclick=()=>quest(0,null,suivi);
   const majR=()=>{app.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===D.repos));$("#rt").textContent={court:"Deux fois plus court, avec plus d'exercices pour la même durée",aucun:"Juste 5 secondes pour changer de position, avec plus d'exercices pour la même durée"}[D.repos]||"Il s'adapte à ton niveau et à la semaine"};majR();clic("[data-r]",b=>{D.repos=b.dataset.r;sauver();majR()});
   // on écoute le début, puis la fin d'un exercice
   const ecouter=k=>Sons.jouer([["debut",0],["fin",1]],k,D.volume),majS=()=>{app.querySelectorAll("[data-son]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.son===D.son));app.querySelectorAll("[data-vol]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vol===D.volume))};majS();
@@ -166,6 +169,23 @@ function suivi(){
   $("#sa").onchange=e=>{D.sauts=e.target.checked;sauver()};$("#so").onchange=e=>{D.sons=e.target.checked;sauver();sonner("debut")};
   $("#ex").onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));l.download=`ma-seance-${iso()}.json`;l.click()};$("#im").onclick=()=>$("#fi").click();
   $("#fi").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.fait)||!Array.isArray(j.non)||!Array.isArray(j.perso))throw 0;j.non=j.non.filter(i=>EX[i]);j.perso=j.perso.map(s=>({...s,ids:s.ids.filter(i=>EX[i])})).filter(s=>s.ids.length);D={...DEF,...j};migrer();sauver();suivi();$("#msg").textContent="Sauvegarde remise en place."}catch(x){$("#msg").textContent="Ce fichier n'est pas une sauvegarde de l'appli. Choisis un fichier ma-seance."}}}
+// ───────── rappel du soir ─────────
+const CLER="ma-seance-rappel"; // à part : ce code est propre à ce téléphone, il ne va pas dans la sauvegarde
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function activerRappel(){const non=t=>()=>{throw new Error(t)};
+  if(!("Notification"in window)||!("serviceWorker"in navigator))non("Ce navigateur ne gère pas les notifications. Ouvre l'appli avec Chrome.")();
+  if(await Notification.requestPermission()!=="granted")non("Les notifications sont bloquées pour l'appli. Autorise-les dans les paramètres de Chrome, puis réessaie.")();
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(r,8000))]).catch(non("Ouvre l'appli en ligne une première fois pour activer le rappel."));
+  try{await reg.periodicSync.register("rappel",{minInterval:432e5})}catch(e){}
+  if(!reg.pushManager)non("Ce navigateur ne gère pas les rappels. Ouvre l'appli avec Chrome.")();
+  const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]),pub=await crypto.subtle.exportKey("raw",k.publicKey),vieux=await reg.pushManager.getSubscription();if(vieux)await vieux.unsubscribe();
+  const a=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pub}).catch(non("Le téléphone n'a pas pu s'abonner au rappel. Vérifie la connexion et réessaie."));
+  localStorage.setItem(CLER,btoa(JSON.stringify({adresse:a.endpoint,publique:b64(pub),privee:await crypto.subtle.exportKey("jwk",k.privateKey),fuseau:Intl.DateTimeFormat().resolvedOptions().timeZone})))}
+async function arreterRappel(){localStorage.removeItem(CLER);const reg=await navigator.serviceWorker.getRegistration();if(!reg)return;try{await reg.periodicSync.unregister("rappel")}catch(e){}const a=reg.pushManager&&await reg.pushManager.getSubscription();if(a)await a.unsubscribe()}
+function rappel(dit=""){const b=$("#rappel");if(!b)return;let code=null;try{code=localStorage.getItem(CLER)}catch(e){}
+  b.innerHTML=`<span><b>Rappel du soir</b><br><span class="g pt">Entre 20 h et 22 h, seulement si tu n'as rien fait dans la journée. Il ouvre le mode flemme.</span></span>${code?`<p class="pt"><b>Dernière étape, une seule fois :</b> copie le code, puis colle-le sur GitHub dans un secret nommé <b>RAPPEL</b>. Garde ce code pour toi.</p><button class="dou" id="rc">1. Copier le code</button><a class="dou" href="https://github.com/loupiotte675/sport/settings/secrets/actions/new" target="_blank" rel="noopener">2. Ouvrir GitHub</a><button class="dou" id="rt2">Voir un exemple</button><button class="dou" id="rn">Arrêter le rappel</button>`:`<button class="dou" id="ro">Activer le rappel</button>`}<p class="g pt" role="status">${esc(dit)}</p>`;
+  const c=(s,f)=>{const x=$(s,b);if(x)x.onclick=async()=>{x.disabled=true;try{await f()}catch(e){return rappel(e.message||"Ça n'a pas marché. Réessaie.")}x.disabled=false}};
+  c("#ro",async()=>{await activerRappel();rappel()});c("#rn",async()=>{await arreterRappel();rappel("Rappel arrêté.")});c("#rc",async()=>{await navigator.clipboard.writeText(code);rappel("Code copié. Colle-le sur GitHub, dans « Secret ».")});c("#rt2",async()=>{(await navigator.serviceWorker.ready).active.postMessage("exemple-rappel")})}
 // ───────── lecteur ─────────
 const sonner=type=>{if(D.sons)Sons.jouer([[type,0]],D.son,D.volume)};
 const vib=x=>{try{navigator.vibrate&&navigator.vibrate(x)}catch(e){}};
@@ -205,6 +225,7 @@ function jouer(S){
 nav.querySelectorAll("button").forEach(b=>b.onclick=()=>({jour,seances,exercices,suivi})[b.dataset.o]());jour();
 // raccourci « Mode flemme » de l'icône
 if(location.hash==="#flemme"){history.replaceState(null,"",location.pathname);jouer(flemme())}else if(!D.q)quest(0);
+addEventListener("hashchange",()=>{if(location.hash==="#flemme"){history.replaceState(history.state,"",location.pathname);if(!lecteur&&!dlgs.length)jouer(flemme())}}); // rappel touché, appli déjà ouverte
 // hors ligne : l'appli et toutes les vidéos sont gardées dans le téléphone
 if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(r=>r.active.postMessage("videos"));navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}
 window.__t={creer,total,EX,M,sauver,jour,get D(){return D}};

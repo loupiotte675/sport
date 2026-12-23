@@ -1,0 +1,31 @@
+# GitHub coupe les tâches programmées d'un dépôt public après 60 jours sans activité, et le rappel du soir s'arrêterait.
+# Chaque semaine, si rien n'a bougé depuis 40 jours, ce travail écrit la date dans .github/vivant.txt : le compteur repart de zéro.
+name: Garder le rappel en vie
+on:
+  schedule:
+    - cron: "23 9 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  vivant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Réactiver les tâches programmées
+        run: for f in rappel.yml vivant.yml; do gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$f/enable" || true; done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Un signe de vie si rien n'a bougé depuis 40 jours
+        run: |
+          jours=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
+          echo "Dernier changement : il y a $jours jours."
+          [ "$jours" -lt 40 ] && exit 0
+          date -u +%F > .github/vivant.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/vivant.txt
+          git commit -m "Signe de vie : garde le rappel du soir actif"
+          git push

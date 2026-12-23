@@ -59,3 +59,4 @@ nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .qz .go{position:sticky;bottom:12px;z-index:2}
 .mois{margin:14px 20px 0;border-radius:16px;background:var(--ciel)}.mois summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 16px;cursor:pointer;list-style:none;color:var(--gris)}.mois summary::-webkit-details-marker{display:none}.mois summary b{font-size:19px;color:var(--encre)}.mois summary:after{content:"Voir";font-weight:700;color:var(--mer)}.mois[open]{background:none}.mois[open] summary{background:var(--ciel);border-radius:16px}.mois[open] summary:after{content:"Fermer"}.mois .sem{padding-left:0;padding-right:0}
+.regle.rap{display:block;padding:14px 0}.rap a.dou{text-decoration:none}.rap p{margin-top:10px}

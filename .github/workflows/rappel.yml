@@ -1,0 +1,33 @@
+# Rappel du soir : réveille le téléphone entre 20 h et 22 h (heure du téléphone).
+# C'est le téléphone qui décide de l'afficher, seulement si rien n'a été fait dans la journée.
+# Sans le secret RAPPEL (appli › Suivi › Rappel du soir), ce travail ne fait rien.
+#
+# GitHub lance souvent ces tâches en retard, et en saute beaucoup. On demande donc un départ tous les quarts d'heure ;
+# le premier qui arrive peu avant l'heure du soir attend cette heure, envoie le rappel, et les suivants s'arrêtent tout de suite.
+name: Rappel du soir
+on:
+  schedule:
+    - cron: "3,18,33,48 17-20 * * *" # heure UTC : couvre 20 h - 22 h en France, été comme hiver
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: # un seul à la fois : jamais deux rappels en même temps
+  group: rappel
+jobs:
+  rappel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - id: jour
+        run: echo "cle=rappel-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - id: deja # déjà envoyé ce soir ?
+        uses: actions/cache/restore@v4
+        with: { path: .rappel-envoye, key: "${{ steps.jour.outputs.cle }}", lookup-only: true }
+      - if: steps.deja.outputs.cache-hit != 'true'
+        run: node .github/rappel.mjs
+        env:
+          RAPPEL: ${{ secrets.RAPPEL }}
+      - if: steps.deja.outputs.cache-hit != 'true' && hashFiles('.rappel-envoye') != ''
+        uses: actions/cache/save@v4
+        with: { path: .rappel-envoye, key: "${{ steps.jour.outputs.cle }}" }

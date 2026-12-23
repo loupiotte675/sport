@@ -43,6 +43,8 @@
 
 156 exercices : la banane facile, les mollets et la planche commando sont faits. La planche commando passe dans « Ventre solide » à partir de la semaine 3. Il ne reste à trouver que les chevilles (rotations, équilibre) et la vraie banane, bras derrière la tête. Ne pas les afficher avant.
 
-## Rappel du soir : pas fait
-Voulu : une notification entre 20 h et 22 h, seulement si je n'ai rien fait. Une PWA ne sait pas programmer
-une notification à une heure donnée sans serveur. Ne pas ajouter un réglage qui ne marcherait pas.
+## Rappel du soir
+Suivi › Rappel du soir donne un code à mettre dans le secret GitHub `RAPPEL` (une seule fois par téléphone).
+`.github/workflows/rappel.yml` réveille le téléphone entre 20 h et 22 h, à une heure différente de l'appli d'anglais ;
+`sw.js` affiche la notification seulement si rien n'a été fait dans la journée (cache `sport-etat`, à garder).
+`vivant.yml` évite que GitHub coupe le rappel après 60 jours. Contrôle : `node tests/rappel.cjs`.
